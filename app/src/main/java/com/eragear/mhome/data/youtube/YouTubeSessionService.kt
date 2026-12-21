@@ -47,6 +47,15 @@ class YouTubeSessionService : NotificationListenerService() {
             val controller = activeController ?: return
             val prev = tracked
             val next = capture(controller, controller.metadata, state)
+            // YouTube TV (Cobalt) never advances its PlaybackState while playing, and reports
+            // position=0, state=NONE when exiting (verified 2026-12-21, MiTV-MZTU0, YouTube TV
+            // v5.30.340). The extrapolated playing state is the only truthful position, so a
+            // not-playing capture at position 0 flushes that instead of overwriting it with 0.
+            if (next != null && prev != null && !next.isPlaying && prev.isPlaying && next.positionMs <= 0L) {
+                persist(prev, nowElapsedMs = SystemClock.elapsedRealtime())
+                tracked = null
+                return
+            }
             if (next != null) {
                 tracked = next
                 persist(next, nowElapsedMs = SystemClock.elapsedRealtime())
@@ -91,6 +100,7 @@ class YouTubeSessionService : NotificationListenerService() {
     }
 
     private fun syncControllers(controllers: List<MediaController>) {
+        Log.i(Tag, "yt sessions: n=${controllers.size} [${controllers.joinToString { it.packageName }}]")
         val yt = controllers.firstOrNull { it.packageName == YouTubeWatchRules.PackageName }
         if (yt == null) {
             tracked?.let { persist(it, nowElapsedMs = SystemClock.elapsedRealtime()) }
@@ -130,6 +140,7 @@ class YouTubeSessionService : NotificationListenerService() {
             durationMs = playback.durationMs,
         )
         val thumbPath = playback.thumbPath
+        val before = store.entries().size
         val updated = store.update { current ->
             YouTubeWatchRules.recordPlayback(
                 existing = current,
@@ -141,6 +152,7 @@ class YouTubeSessionService : NotificationListenerService() {
                 localThumbPath = thumbPath,
             )
         }
+        Log.i(Tag, "yt persist: dur=${playback.durationMs} pos=$livePos playing=${playback.isPlaying} entries $before->${updated.size}")
         if (YouTubeWatchRules.needsResolve(updated).isNotEmpty()) {
             YouTubeVideoResolver.resolvePending(this)
         }
@@ -151,8 +163,16 @@ class YouTubeSessionService : NotificationListenerService() {
         metadata: MediaMetadata?,
         state: PlaybackState?,
     ): TrackedPlayback? {
-        val meta = metadata ?: return null
-        val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim()?.takeIf { it.isNotBlank() } ?: return null
+        val meta = metadata
+        if (meta == null) {
+            Log.i(Tag, "yt capture: no metadata")
+            return null
+        }
+        val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim()?.takeIf { it.isNotBlank() }
+        if (title == null) {
+            Log.i(Tag, "yt capture: blank title")
+            return null
+        }
         val channel = (meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
             ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE))
             ?.trim()?.takeIf { it.isNotBlank() }
@@ -163,6 +183,10 @@ class YouTubeSessionService : NotificationListenerService() {
             ?: meta.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
         val thumbPath = bitmap?.let { store.saveThumbnailIfMissing(key, it) }
         val playState = state ?: controller.playbackState
+        Log.i(
+            Tag,
+            "yt capture: \"$title\" dur=$durationMs pos=${playState?.position} updated=${playState?.lastPositionUpdateTime} state=${playState?.state} speed=${playState?.playbackSpeed}",
+        )
         return TrackedPlayback(
             key = key,
             title = title,
@@ -211,10 +235,21 @@ class YouTubeSessionService : NotificationListenerService() {
         fun snapshotNow(context: Context) {
             if (!isListenerEnabled(context)) return
             val mgr = context.getSystemService(MediaSessionManager::class.java) ?: return
-            val controllers = runCatching { mgr.getActiveSessions(componentName(context)) }.getOrNull() ?: return
+            val controllers = runCatching { mgr.getActiveSessions(componentName(context)) }
+                .onFailure { Log.w(Tag, "yt snapshot: getActiveSessions failed", it) }
+                .getOrNull() ?: return
+            Log.i(Tag, "yt snapshot: n=${controllers.size} [${controllers.joinToString { it.packageName }}]")
             val yt = controllers.firstOrNull { it.packageName == YouTubeWatchRules.PackageName } ?: return
-            val meta = yt.metadata ?: return
-            val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim()?.takeIf { it.isNotBlank() } ?: return
+            val meta = yt.metadata
+            if (meta == null) {
+                Log.i(Tag, "yt snapshot: no metadata")
+                return
+            }
+            val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim()?.takeIf { it.isNotBlank() }
+            if (title == null) {
+                Log.i(Tag, "yt snapshot: blank title")
+                return
+            }
             val channel = (meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
                 ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE))
                 ?.trim()?.takeIf { it.isNotBlank() }
@@ -234,7 +269,8 @@ class YouTubeSessionService : NotificationListenerService() {
                 ?: meta.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: meta.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
             val thumbPath = bitmap?.let { store.saveThumbnailIfMissing(key, it) }
-            store.update { current ->
+            val before = store.entries().size
+            val updated = store.update { current ->
                 YouTubeWatchRules.recordPlayback(
                     existing = current,
                     title = title,
@@ -245,6 +281,7 @@ class YouTubeSessionService : NotificationListenerService() {
                     localThumbPath = thumbPath,
                 )
             }
+            Log.i(Tag, "yt snapshot \"$title\": dur=$durationMs pos=$livePos entries $before->${updated.size}")
         }
     }
 }
