@@ -51,7 +51,7 @@ App không phát hành gì thì không có hàng. MHome không tự thêm nội 
 | Máy ảo Android TV (x86_64) | Android 16 (API 36) | ✅ Đã kiểm chứng | Bản release chạy không crash; takeover Home bằng lệnh cho Android TV bên dưới |
 | Sony, TCL, Chromecast with Google TV, Onn, Nvidia Shield, Mi Box | Android TV 8.0+ | 🧪 Chưa thử ở đây | Cùng đường dẫn mã; hãy báo lại với model của bạn |
 
-Tối thiểu là Android 8.0 (API 26), phiên bản đầu tiên có kênh xem trước. Chuỗi giao diện của `v0.1.0-beta` hiện là tiếng Việt; đa ngôn ngữ đang trong kế hoạch.
+Tối thiểu là Android 8.0 (API 26), phiên bản đầu tiên có kênh xem trước. Chuỗi giao diện của `v0.1.1-beta` hiện là tiếng Việt; đa ngôn ngữ đang trong kế hoạch.
 
 ## Bắt đầu nhanh
 
@@ -64,10 +64,10 @@ Cài MHome lên TV Android của tôi qua ADB. Nếu tôi chưa đưa địa ch�
 thiếu `adb` hoặc TV chưa bật debugging thì dừng lại và báo tôi.
 1. Chạy `adb connect <IP>:5555`, rồi `adb shell getprop ro.build.version.release`, và xác nhận
    thiết bị trả lời là Android TV hoặc Google TV chạy Android 8.0 trở lên.
-2. Tải https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.0-beta/MHome-v0.1.0-beta.apk
+2. Tải https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.1-beta/MHome-v0.1.1-beta.apk
    và kiểm tra SHA-256 của tệp là
-   f3f7d2d2f63bb05ab4251fd1af7fd7c5fa2f64d79df5c21f83dda27dd4e96e0f. Nếu khác thì dừng lại và báo tôi.
-3. Cài bằng `adb install -r MHome-v0.1.0-beta.apk`. Nếu lỗi INSTALL_FAILED_UPDATE_INCOMPATIBLE
+   05b3b33cd5d561a4d3be32bbc2d8ff223e9e2a5cf7a80fbb6a38f1a98b816585. Nếu khác thì dừng lại và báo tôi.
+3. Cài bằng `adb install -r MHome-v0.1.1-beta.apk`. Nếu lỗi INSTALL_FAILED_UPDATE_INCOMPATIBLE
    thì trên TV đang có bản ký bằng khóa khác: báo tôi trước khi gỡ nó ra.
 4. Cấp những quyền MHome cần cho các hàng nội dung và cho Tiếp tục xem YouTube:
    `adb shell pm grant com.eragear.mhome android.permission.READ_TV_LISTINGS`
@@ -87,7 +87,7 @@ Tải APK tại **[GitHub Releases](https://github.com/TongDucThanhNam/MHome/rel
 
 ```bash
 adb connect <TV_IP>:5555
-adb install -r MHome-v0.1.0-beta.apk
+adb install -r MHome-v0.1.1-beta.apk
 ```
 
 ### 2. Cấp quyền

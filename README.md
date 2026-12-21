@@ -51,7 +51,7 @@ An app that publishes nothing gets no row. MHome adds no content of its own and 
 | Android TV emulator (x86_64) | Android 16 (API 36) | ✅ Verified | Release APK runs with no crashes; Home takeover with the Android TV command below |
 | Sony, TCL, Chromecast with Google TV, Onn, Nvidia Shield, Mi Box | Android TV 8.0+ | 🧪 Not tested here | Same code paths; report what you see on your model |
 
-Minimum is Android 8.0 (API 26), the first version with preview channels. The UI strings in `v0.1.0-beta` are Vietnamese; more languages are planned.
+Minimum is Android 8.0 (API 26), the first version with preview channels. The UI strings in `v0.1.1-beta` are Vietnamese; more languages are planned.
 
 ## Quick start
 
@@ -64,10 +64,10 @@ Install MHome on my Android TV over ADB. Ask me for the TV's IP address if I hav
 and stop to tell me if `adb` is missing or debugging is not enabled on the TV.
 1. Run `adb connect <IP>:5555`, then `adb shell getprop ro.build.version.release`, and confirm
    that an Android TV or Google TV with Android 8.0 or later answers.
-2. Download https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.0-beta/MHome-v0.1.0-beta.apk
+2. Download https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.1-beta/MHome-v0.1.1-beta.apk
    and check that its SHA-256 is
-   f3f7d2d2f63bb05ab4251fd1af7fd7c5fa2f64d79df5c21f83dda27dd4e96e0f. Stop and tell me if it differs.
-3. Install it with `adb install -r MHome-v0.1.0-beta.apk`. If that fails with
+   05b3b33cd5d561a4d3be32bbc2d8ff223e9e2a5cf7a80fbb6a38f1a98b816585. Stop and tell me if it differs.
+3. Install it with `adb install -r MHome-v0.1.1-beta.apk`. If that fails with
    INSTALL_FAILED_UPDATE_INCOMPATIBLE, a build signed with another key is on the TV:
    tell me before uninstalling it.
 4. Grant what MHome needs for its rows and for YouTube Continue watching:
@@ -88,7 +88,7 @@ Grab the APK from [GitHub Releases](https://github.com/TongDucThanhNam/MHome/rel
 
 ```bash
 adb connect <TV_IP>:5555
-adb install -r MHome-v0.1.0-beta.apk
+adb install -r MHome-v0.1.1-beta.apk
 ```
 
 ### 2. Grant permissions
