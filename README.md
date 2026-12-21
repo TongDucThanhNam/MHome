@@ -1,192 +1,256 @@
 <div align="center">
 
-
 # MHome
 
-**An ad-free, ultra-lightweight launcher for Google TV & Android TV.**  
-Keep the clean, content-first look you love — without ads, rentals, or partner bloat.
+### An ad-free home screen for Google TV and Android TV
 
-[![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-Read%20in%20Vietnamese-EA4335?style=for-the-badge)](README.vi.md)
-[![Release](https://img.shields.io/github/v/release/TongDucThanhNam/MHome?include_prereleases&style=for-the-badge&color=7B8CFF)](https://github.com/TongDucThanhNam/MHome/releases)
-[![License](https://img.shields.io/badge/License-Apache%202.0-4CAF50?style=for-the-badge)](LICENSE)
-[![Android TV](https://img.shields.io/badge/Android%20TV-8.0%2B%20(API%2026)-00ACC1?style=for-the-badge)](#device-compatibility)
+**Keep the Google TV look and lose the ads. MHome is a 1.5 MB launcher that shows the channels and Continue watching rows your apps already publish, adds local YouTube Continue watching with no login and no API key, and runs in 52–54 MB of RAM where the stock home takes 136–167 MB.**
 
-[Features](#-features) •
-[Benchmarks](#-measured-performance) •
-[Installation](#-installation--setup) •
-[Compatibility](#-device-compatibility) •
-[Build](#-build-from-source) •
-[Support](#-built-with--support)
+[![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-%C4%90%E1%BB%8Dc%20b%E1%BA%B1ng%20ti%E1%BA%BFng%20Vi%E1%BB%87t-EA4335)](README.vi.md)
+[![Release](https://img.shields.io/github/v/release/TongDucThanhNam/MHome?include_prereleases&color=7B8CFF)](https://github.com/TongDucThanhNam/MHome/releases)
+[![License](https://img.shields.io/badge/license-Apache--2.0-4CAF50)](LICENSE)
+[![Android TV](https://img.shields.io/badge/Android%20TV-8.0%2B%20(API%2026)-00ACC1)](#where-it-runs)
+[![APK](https://img.shields.io/badge/APK-1.5%20MB-7B8CFF)](https://github.com/TongDucThanhNam/MHome/releases)
+[![RAM](https://img.shields.io/badge/RAM-52%E2%80%9354%20MB-7B8CFF)](#benchmarks)
+
+[Why MHome](#why-mhome) · [What it shows](#what-it-shows) · [Where it runs](#where-it-runs) · [Quick start](#quick-start) · [Features](#features) · [Benchmarks](#benchmarks) · [FAQ](#faq) · [Docs](#documentation)
+
+<img src="docs/assets/screenshot-home.webp" alt="MHome as the home screen: a top bar with search, two tabs, inputs and settings; a hero for a video watched in the official YouTube app, with its remaining time and a resume button; and the top of the Continue watching row" width="880">
+
+<sub>MHome as the default home on an Android TV emulator. The video was played in the official YouTube app and picked up by MHome's local capture, so the card knows how much is left and resumes at the exact second.</sub>
 
 </div>
 
----
+## Why MHome?
 
-## ✨ Features
+- **The stock home has an agenda; MHome doesn't.** Google TV's launcher fills its main rows with promoted rentals and partner apps, and uninstalling those apps doesn't remove them, because the launcher serves them itself. MHome has no ads, no sponsored rows and no analytics.
+- **It shows what your apps already publish.** Android TV apps publish channels and Continue watching entries through the standard TvProvider APIs. The stock Google TV home ignores that data for apps outside Google's partner program. MHome reads it, so a well-behaved app gets its row with no integration work and no plugin ([ADR 0001](docs/decisions/0001-standard-tvprovider-over-plugin.md)).
+- **YouTube Continue watching, without a login.** YouTube for Android TV publishes no Continue watching rows, so MHome listens to the YouTube app's media session on the TV and turns what you watched into a card that resumes at the exact second in the official app, Premium included. No Google login and no API key; the lookup is one anonymous request per video ([ADR 0004](docs/decisions/0004-youtube-media-session-watch-next.md)).
+- **Light on RAM.** 52–54 MB with the home on screen, against 136–167 MB for the stock launcher's two processes on the same TV. Rows scroll at a median 16.8 ms per frame (59.5 fps) on a 2 GB set, where MHome's first stock-layout build managed 32 fps ([benchmarks](#benchmarks)).
+- **Yours to arrange.** Move apps, move or hide rows, map a remote key to any app, and reach HDMI and AV inputs from the top bar.
+- **Reversible.** Making the Home button open MHome takes one ADB command, and so does putting the stock home back.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🚫 Zero Ads. Zero Bloat.</h3>
-      No sponsored rows, no promoted movie rentals, no telemetry. Just a <b>1.5 MB</b> APK running at <b>~54 MB RAM</b> and <b>~60 fps</b> on 2 GB budget TVs.
-    </td>
-    <td width="50%" valign="top">
-      <h3>📺 Standard Android TV Channels</h3>
-      Reads standard <code>TvProvider</code> preview channels & Watch Next rows — surfacing content from your installed apps that stock Google TV hides.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>▶️ Local YouTube Continue Watching</h3>
-      No Google login, no API key, no PC. Captures YouTube TV playback locally via <code>MediaSession</code>, resumes at the exact second inside the <b>official YouTube TV app</b> (preserving Premium), plus 1-click <b>History</b> & <b>Subscriptions</b> shortcuts.
-    </td>
-    <td width="50%" valign="top">
-      <h3>🎮 Built-in Remote Button Remapper</h3>
-      Reassign physical Netflix, Prime Video, YouTube, or any unused remote key to launch any app from anywhere — with live remote key capture and zero third-party button mapper apps.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🧩 Full Home Customization</h3>
-      Reorder apps, reorder or hide any content row, and jump straight to HDMI/AV pass-through inputs from the top bar.
-    </td>
-    <td width="50%" valign="top">
-      <h3>⚡ Engineered for Low-RAM TVs</h3>
-      GPU-only row transitions (<code>0.06 ms</code> layout/frame), zero offscreen FBO caption thrashing, <code>RGB_565</code> exact-size image decoding, and <b>0 idle frames</b>.
-    </td>
-  </tr>
-</table>
+## What it shows
 
----
+| On your TV | How MHome shows it |
+| --- | --- |
+| A channel an app publishes to TvProvider (preview programs) | One row per channel, programs in the order the app ranked them. Cards take their shape from the art: 16:9, poster or square |
+| Continue watching (Watch Next rows) | The "Tiếp tục xem" row with a progress bar and the time left, newest first |
+| YouTube for Android TV | Playback picked up from its media session: a Continue watching card that resumes in the official app, plus "Lịch sử YouTube" and "Kênh đã đăng ký" shortcuts |
+| Apps with a TV launcher entry | "Ứng dụng của bạn": round icons or TV banners, in the order you set |
+| HDMI and AV inputs | The "Nguồn vào" button in the top bar |
+| Any remote key | Opens any app from anywhere, once mapped in "Gán nút điều khiển" |
 
-## ⚡ Measured Performance
+An app that publishes nothing gets no row. MHome adds no content of its own and fetches no catalogs.
 
-Measured on a **Xiaomi Google TV (`MiTV-MZTU0`, Android 14, 1.8 GB usable RAM)**, Release + AOT build:
+## Where it runs
 
-| Metric | Stock Google TV (`launcherx`) | **MHome** |
-| :--- | ---: | ---: |
-| **Memory (`TOTAL PSS`)** | ~124–167 MB (`launcherx` + `:coreservices`) | **52–60 MB** *(3× lighter)* |
-| **Scrolling frame rate (median)** | — | **~59.5 fps** (`16.8 ms`) |
-| **Measure + Layout / frame** | — | **0.06 ms** |
-| **GPU frame time (p50)** | — | **6 ms** |
-| **Idle frames (3s window)** | — | **0 frames** |
-| **APK size** | — | **1.5 MB** |
+| Device | OS | Status | Notes |
+| --- | --- | --- | --- |
+| Xiaomi MiTV-MZTU0 (Google TV) | Android 14 (API 34) | ✅ Verified | Daily driver; Home takeover survives a reboot; 59.5 fps; 52–54 MB PSS |
+| Android TV emulator (x86_64) | Android 16 (API 36) | ✅ Verified | Release APK runs with no crashes; Home takeover with the Android TV command below |
+| Sony, TCL, Chromecast with Google TV, Onn, Nvidia Shield, Mi Box | Android TV 8.0+ | 🧪 Not tested here | Same code paths; report what you see on your model |
 
----
+Minimum is Android 8.0 (API 26), the first version with preview channels. The UI strings in `v0.1.0-beta` are Vietnamese; more languages are planned.
 
-## 📦 Installation & Setup
+## Quick start
 
-### 1. Download & Install
-Grab the latest APK from **[GitHub Releases](https://github.com/TongDucThanhNam/MHome/releases)** and install via ADB, LocalSend, or any TV file manager:
+### 1. Install
+
+Grab the APK from [GitHub Releases](https://github.com/TongDucThanhNam/MHome/releases) and install it over ADB, or with any TV file manager:
 
 ```bash
 adb connect <TV_IP>:5555
 adb install -r MHome-v0.1.0-beta.apk
 ```
 
-### 2. Grant Permissions
-MHome requests `READ_TV_LISTINGS` on first launch. Optional features (local YouTube Continue Watching and Remote Button Remapping) can be enabled via ADB or TV Settings:
+### 2. Grant permissions
 
-<details>
-<summary><b>Click to expand permission commands</b></summary>
+MHome asks for `READ_TV_LISTINGS` the first time it opens; that is the only permission channels and Continue watching need. The optional features are switched on with ADB, or from the TV's settings:
 
 ```bash
-# Required for app channels & Watch Next:
-adb shell pm grant com.eragear.mhome android.permission.READ_TV_LISTINGS
-
-# Optional — Local YouTube Continue Watching (MediaSession):
+# Local YouTube Continue watching: reads the YouTube app's media session
 adb shell cmd notification allow_listener com.eragear.mhome/com.eragear.mhome.data.youtube.YouTubeSessionService
 
-# Optional — Remote Button Remapping (key-filter AccessibilityService, no UI inspection):
+# Remote button remapping: a key-filter accessibility service; it never reads the screen
 adb shell settings put secure enabled_accessibility_services com.eragear.mhome/com.eragear.mhome.data.buttons.RemoteButtonService
 adb shell settings put secure accessibility_enabled 1
 
-# Optional — Ahead-of-time native compile for max smoothness:
+# Optional: compile ahead of time for the smoothest scrolling
 adb shell cmd package compile -m speed -f com.eragear.mhome
 ```
 
-> To map Netflix / Prime Video / YouTube buttons: scroll to the bottom of MHome → **Gán nút điều khiển** → **+ Ghi nhận nút từ điều khiển**, press the key on your remote, and pick your target app.
+To map a key, go to the bottom of MHome → **Gán nút điều khiển** → **+ Ghi nhận nút từ điều khiển**, press the key on the remote, then pick the app.
 
-</details>
+### 3. Make the Home button open MHome
 
-### 3. Make MHome the Default Home (Home Button)
+MHome declares the standard Android `HOME` intent, but Google TV and Android TV hide the launcher picker in Settings and keep their own home first (verified on Android 14 Google TV and Android 16 Android TV). Assigning the Home role over ADB reports success and changes nothing. What works is switching the stock launcher off.
 
-MHome declares the standard Android `CATEGORY_HOME` launcher intent. However, both **Google TV** and **Android TV** hide the default launcher picker in Settings and lock the stock launcher at `priority=2` (verified on both Android 14 Google TV and Android 16 Android TV).
-
-To make the **Home** button open MHome cleanly (with zero flicker and ~124 MB RAM freed), disable the stock launcher via ADB (from a PC, or directly on your TV using an app like **ADB TV**):
-
-<details>
-<summary><b>On Google TV</b> (Xiaomi Google TV, Chromecast with Google TV, Sony / TCL / Onn Google TV)</summary>
+<details open>
+<summary><strong>On Google TV</strong> (Xiaomi, Chromecast with Google TV, Sony, TCL, Onn)</summary>
 
 ```bash
 adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
-adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
+adb shell pm disable-user --user 0 com.android.tungsten.setupwraith
 ```
 
-**Undo anytime (restore stock Google TV):**
-```bash
-adb shell pm enable com.google.android.apps.tv.launcherx
-adb shell pm enable com.google.android.tungsten.setupwraith
-```
-
-> **Good to know (verified on Xiaomi Google TV Android 14):**
-> 1. **One-time Wi-Fi re-login:** Disabling `setupwraith` may forget the Wi-Fi network added during initial TV setup. Reconnect once in **TV Settings → Network & Internet** and it will survive reboots permanently.
-> 2. **OEM remote app buttons (e.g., YouTube key):** Some OEMs route physical remote app buttons through `launcherx`. If your YouTube button stops responding after disabling `launcherx`, simply map it back inside MHome → **Gán nút điều khiển** → **+ Ghi nhận nút từ điều khiển**.
+The second command keeps Google TV's setup screen from taking over Home.
 
 </details>
 
 <details>
-<summary><b>On Android TV</b> (Nvidia Shield, Mi Box, older Sony / TCL Android TV)</summary>
+<summary><strong>On Android TV</strong> (Nvidia Shield, Mi Box, older Sony and TCL)</summary>
 
 ```bash
 adb shell pm disable-user --user 0 com.google.android.tvlauncher
 ```
 
-**Undo anytime:**
+</details>
+
+**Undo any time:**
+
 ```bash
+# Google TV
+adb shell pm enable com.google.android.apps.tv.launcherx
+adb shell pm enable com.android.tungsten.setupwraith
+
+# Android TV
 adb shell pm enable com.google.android.tvlauncher
 ```
 
+> **Seen on a Xiaomi Google TV after this step:**
+> 1. **Wi-Fi is forgotten once.** Reconnect in *TV Settings → Network & Internet*; it survives reboots from then on.
+> 2. **The remote's app buttons may go quiet.** Some TVs route the YouTube and Netflix keys through the stock launcher. Map them again in MHome → **Gán nút điều khiển**.
+
+## Features
+
+| Feature | Where | Notes |
+| --- | --- | --- |
+| App channels | Home | One row per channel an app publishes; nothing published, nothing added |
+| Continue watching | "Tiếp tục xem" row | Progress bar and time left, from any app that publishes Watch Next rows |
+| Local YouTube Continue watching | "Tiếp tục xem" row | Needs the notification-listener grant; resumes in the official YouTube app, Premium included |
+| YouTube History and Subscriptions | "Tiếp tục xem" row | One click each, for videos started on a phone or PC |
+| App reordering | Hold OK on an app → *Di chuyển*, or the "Sắp xếp lại" tile | The order survives restarts |
+| Row reordering and hiding | Hold OK on a card, or "Tùy chỉnh danh sách" at the bottom | Hidden rows stay listed in the panel |
+| Remote button remapping | "Gán nút điều khiển" at the bottom | Learns the key from the remote; opens any app from anywhere |
+| HDMI and AV inputs | "Nguồn vào" in the top bar | Switches to a pass-through input |
+| Search and settings | Top bar | The system search overlay and the TV settings |
+| Built for 2 GB TVs | | Rows move on the GPU with 0.06 ms of layout per frame, images decode at display size in `RGB_565`, and an idle home draws no frames |
+
+## Benchmarks
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-dark.svg">
+  <img src="docs/assets/benchmark-light.svg" alt="RAM of the stock Google TV home and of MHome on the same Xiaomi Google TV. Stock home, launcherx plus coreservices: reading 1, 136 MB; reading 2, 167 MB. MHome: first release, reading 1, 63 to 73 MB; current build, reading 2, 52 to 54 MB." width="880">
+</picture>
+
+Both launchers were measured on the same Xiaomi Google TV (Android 14, 1.8 GB usable RAM) on 2026-12-13, with release builds and the launcher on screen: `adb shell dumpsys meminfo` for RAM, `dumpsys gfxinfo` for frame timing. RAM is the only head-to-head number: the stock launcher's frame timing was never captured, so there is no fps comparison here. MHome's readings are ranges, and its bars end at the top of the range.
+
+| Metric | Stock Google TV home (`launcherx` + `:coreservices`) | **MHome** |
+| :--- | ---: | ---: |
+| **Memory (`TOTAL PSS`), home on screen** | 145 MB + 22 MB = **167 MB** | **52–54 MB** (Native 22 MB, Dalvik 10 MB) |
+| Memory, an earlier reading the same day | 110 MB + 26 MB = 136 MB | 63–73 MB (first release) |
+| **Frame interval while rows move (median)** | not measured | **16.8 ms (59.5 fps)** |
+| **Frame time, p50 / p90** | not measured | **28 / 48 ms** (GPU p50: **6 ms**) |
+| **Janky frames** | not measured | **16.8 %** |
+| **Measure + layout per frame** | not measured | **0.06 ms** |
+| **Frames while idle (3 s window)** | not measured | **0** |
+| **APK size** | — | **1.5 MB** |
+
+MHome's scrolling got there in three passes on the same day: 32 fps, then 46, then 59.5, with layout work per frame going from 13 ms to 0.06 ms. The commands, the per-build history and what is still open are in [`docs/workflows/build-and-device.md`](docs/workflows/build-and-device.md).
+
+## FAQ
+
+<details>
+<summary><strong>Where do the rows come from?</strong></summary>
+
+Only from installed apps, through the Android TV standard: an app publishes a channel with preview programs, or a Continue watching entry, and MHome reads it with the `READ_TV_LISTINGS` permission. MHome has no catalog of its own, no scraping and no per-app plugin. An app that publishes nothing gets no row.
+
 </details>
 
----
+<details>
+<summary><strong>Does MHome send anything anywhere?</strong></summary>
 
-## 📱 Device Compatibility
+No analytics, no crash reporting and no accounts. Two kinds of requests leave the TV: the images that apps publish as art, and, if you switch on YouTube Continue watching, one anonymous request per captured video to YouTube's public search page, to find the video's ID. That request carries no cookies, no login and no API key. Without the notification-listener grant the YouTube capture stays off, and only art loads.
 
-| Device | OS | Status | Notes |
-| :--- | :--- | :---: | :--- |
-| **Xiaomi MiTV-MZTU0 (Google TV)** | Android 14 (API 34) | ✅ Verified | Full daily driver, reboot-verified takeover, ~59.5 fps, ~54 MB PSS |
-| **Android TV Emulator (x86_64)** | Android 16 (API 36) | ✅ Verified | Release APK runs cleanly (0 crashes, 56.7 MB PSS, graceful fallback) |
-| **Sony / TCL / Chromecast / Onn / Shield** | Android TV 8.0+ | 🧪 Community Beta | Use **+ Ghi nhận nút từ điều khiển** to learn your remote's keycodes |
+</details>
 
-> *Note: UI strings in `v0.1.0-beta` are currently in Vietnamese; multi-language i18n support is planned.*
+<details>
+<summary><strong>Why does YouTube get special treatment?</strong></summary>
 
----
+YouTube for Android TV publishes channels but no Continue watching rows (checked on 2026-12-13, version 5.30.340), and Google's own Continue watching row only takes apps in its invite-only program. So MHome watches the YouTube app's media session on the TV, remembers where you stopped, and opens the video at that second inside the official app. It only sees videos watched on that TV; videos started on a phone or PC are one click away through "Lịch sử YouTube".
 
-## 🛠️ Build from Source
+Some TVs get no YouTube rows at all: version 8.03.302 only publishes on devices with the Google TV feature `com.google.android.feature.AMATI_EXPERIENCE` (the Android TV emulator lacks it, checked on 2026-12-21). There, MHome's Continue watching row is the only YouTube row.
 
-Requires JDK 17 and Android SDK (`compileSdk 36`):
+</details>
+
+<details>
+<summary><strong>Why does an app have no row?</strong></summary>
+
+Most likely because it publishes nothing through the standard APIs. Many big apps skip channels on Google TV because they use Google's Engage program instead, which third-party launchers cannot read. Apps can also mark rows as hidden from other apps; MHome respects that.
+
+</details>
+
+<details>
+<summary><strong>Why do I need ADB to change the home screen?</strong></summary>
+
+Google TV and Android TV hide the launcher picker in Settings. MHome still opens from the stock launcher's app list without ADB, but the Home button keeps opening the stock home until the stock launcher is switched off with the one command above.
+
+</details>
+
+<details>
+<summary><strong>What happens when Google retires the Watch Next API?</strong></summary>
+
+Google ends support for the legacy Watch Next API in the second half of 2027. Apps that stop publishing it lose their Continue watching cards; MHome will not invent a private protocol to replace it ([ADR 0001](docs/decisions/0001-standard-tvprovider-over-plugin.md)).
+
+</details>
+
+<details>
+<summary><strong>Why is the interface in Vietnamese?</strong></summary>
+
+The first release ships Vietnamese strings. More languages are planned; until then the layout is the stock Google TV one, so it is easy to find your way around.
+
+</details>
+
+## Documentation
+
+| Guide | What it covers |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | The map of the repo: rules, commands, where everything lives |
+| [Vision](docs/product/vision.md) and [roadmap](docs/product/roadmap.md) | Why MHome exists, who it is for, non-goals, milestones |
+| [TvProvider](docs/platform/tvprovider.md) | How channels and Continue watching are read: the permission, the row rules, deep links, what a real TV published |
+| [Home takeover](docs/platform/home-takeover.md) | Becoming the default home, the Home button, recovery |
+| [Design language](docs/design/design-language.md) | Sizes, colors, focus, motion, header states |
+| [Build and device](docs/workflows/build-and-device.md) | Build, install, debug, measure memory and smoothness |
+| [Architecture](docs/architecture/overview.md) | The layers and how state flows to the UI |
+| [Decisions](docs/decisions/) | ADRs 0001–0004: the standard APIs, Coil, the stock layout, the YouTube media session |
+| [`demo/index.html`](demo/index.html) | HTML prototype of the earlier look; its row rules mirror `TvRows.kt` |
+
+## Contributing
+
+Bug reports help the most when they name the TV model, the Android version and what you expected instead: [open an issue](https://github.com/TongDucThanhNam/MHome/issues/new). Pull requests are welcome. `AGENTS.md` is the map, and every rule in it has a doc behind it.
+
+To build you need JDK 17 and an Android SDK with `compileSdk 36`:
 
 ```bash
-./gradlew :app:testDebugUnitTest   # Run 42 JVM unit tests
-./gradlew :app:assembleRelease     # Build minified release APK
+./gradlew :app:testDebugUnitTest   # 44 JVM unit tests for the pure logic
+./gradlew :app:assembleRelease     # the minified release APK
 ```
 
-- Contributor & agent guide: [`AGENTS.md`](AGENTS.md)
-- Architecture & platform docs: [`docs/architecture/overview.md`](docs/architecture/overview.md) · [`docs/platform/tvprovider.md`](docs/platform/tvprovider.md) · [`docs/platform/home-takeover.md`](docs/platform/home-takeover.md) · [`docs/decisions/`](docs/decisions/)
+Built with Kotlin, Jetpack Compose, `androidx.tv` material and [Coil](https://coil-kt.github.io/coil/) for images.
 
----
+If MHome is useful to you, a ⭐ on GitHub helps other people find it.
 
-## 💜 Built With & Support
+## 💜 Support
 
-MHome is free, open-source, and has zero ads. If you find it useful and want to support the author, consider trying the **GLM Coding Plan** via my referral link:
+MHome is free, open source and has zero ads. If you find it useful and want to support the author, consider trying the **GLM Coding Plan** through this referral link:
 
-> 🚀 **You’ve been invited to join the GLM Coding Plan!** Enjoy full support for Claude Code, Cline, and 20+ top coding tools — starting at just $18/month. Subscribe now and grab the limited-time deal!  
+> 🚀 **You’ve been invited to join the GLM Coding Plan!** Enjoy full support for Claude Code, Cline, and 20+ top coding tools — starting at just $18/month. Subscribe now and grab the limited-time deal!
+>
 > 👉 **Join now:** https://z.ai/subscribe?ic=SGJGEJJ8DX
 
----
+## License
 
-## 📄 License
+Apache-2.0. See [LICENSE](LICENSE). The bundled font, Google Sans, is licensed under the SIL Open Font License 1.1 ([license text](app/src/main/assets/licenses/GoogleSans-OFL.txt)).
 
-Licensed under the **[Apache License 2.0](LICENSE)**.  
-Bundled font: Google Sans (SIL Open Font License 1.1, see [`app/src/main/assets/licenses/GoogleSans-OFL.txt`](app/src/main/assets/licenses/GoogleSans-OFL.txt)).
+MHome is an independent project and is not affiliated with Google. Google TV, Android TV and YouTube are trademarks of Google LLC.

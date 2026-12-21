@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="306" viewBox="0 0 880 306" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">RAM khi màn hình chính đang hiển thị</title>
+<desc id="d">Google TV gốc (launcherx + :coreservices): lần đo 1, 110 MB + 26 MB = 136 MB; lần đo 2, 145 MB + 22 MB = 167 MB. MHome: bản phát hành đầu, lần đo 1, 63 đến 73 MB; bản hiện tại, lần đo 2, 52 đến 54 MB.</desc>
+<rect width="880" height="306" rx="8" fill="#ffffff"/>
+<text x="20" y="30" font-size="17" font-weight="600" fill="#1f2328">RAM khi màn hình chính đang hiển thị</text>
+<text x="20" y="52" font-size="13" fill="#59636e">Xiaomi Google TV, Android 14, 1,8 GB RAM khả dụng. TOTAL PSS khi màn hình chính đang hiện, bản release.</text>
+<text x="20" y="70" font-size="13" fill="#59636e">Mỗi lần đo gồm cả hai launcher. Thấp hơn là tốt hơn.</text>
+<line x1="440" y1="84" x2="440" y2="250" stroke="#d1d9e0" stroke-width="1"/>
+<text x="440" y="268" font-size="12" fill="#59636e" text-anchor="middle">60 MB</text>
+<line x1="630" y1="84" x2="630" y2="250" stroke="#d1d9e0" stroke-width="1"/>
+<text x="630" y="268" font-size="12" fill="#59636e" text-anchor="middle">120 MB</text>
+<line x1="820" y1="84" x2="820" y2="250" stroke="#d1d9e0" stroke-width="1"/>
+<text x="820" y="268" font-size="12" fill="#59636e" text-anchor="middle">180 MB</text>
+<text x="20" y="104" font-size="13" font-weight="600" fill="#1f2328">Google TV gốc (launcherx + :coreservices)</text>
+<text x="32" y="128" font-size="13" fill="#59636e">Lần đo 1</text>
+<rect x="250" y="117" width="348.33" height="14" fill="#9aa3ad"/>
+<path d="M598.33,117 H676.67 Q680.67,117 680.67,121 V127 Q680.67,131 676.67,131 H598.33 Z" fill="#c4cad1"/>
+<text x="688.67" y="128" font-size="13" font-weight="600" fill="#1f2328">136 MB</text>
+<text x="32" y="154" font-size="13" fill="#59636e">Lần đo 2</text>
+<rect x="250" y="143" width="459.17" height="14" fill="#9aa3ad"/>
+<path d="M709.17,143 H774.83 Q778.83,143 778.83,147 V153 Q778.83,157 774.83,157 H709.17 Z" fill="#c4cad1"/>
+<text x="786.83" y="154" font-size="13" font-weight="600" fill="#1f2328">167 MB</text>
+<text x="20" y="188" font-size="13" font-weight="600" fill="#1f2328">MHome</text>
+<text x="32" y="212" font-size="13" fill="#59636e">Bản phát hành đầu, lần đo 1</text>
+<path d="M250,201 H477.17 Q481.17,201 481.17,205 V211 Q481.17,215 477.17,215 H250 Z" fill="#7b8cff"/>
+<text x="489.17" y="212" font-size="13" font-weight="600" fill="#1f2328">63–73 MB</text>
+<text x="32" y="238" font-size="13" fill="#59636e">Bản hiện tại, lần đo 2</text>
+<path d="M250,227 H417 Q421,227 421,231 V237 Q421,241 417,241 H250 Z" fill="#7b8cff"/>
+<text x="429" y="238" font-size="13" font-weight="600" fill="#1f2328">52–54 MB</text>
+<text x="20" y="292" font-size="12" fill="#59636e">Google TV gốc xếp launcherx rồi :coreservices theo thứ tự đó. Thanh của MHome kết thúc ở mức trên của khoảng đo.</text>
+</svg>
