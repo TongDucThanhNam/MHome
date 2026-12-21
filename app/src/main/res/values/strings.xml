@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MHome</string>
+    <string name="button_service_description">Gán lại các nút ứng dụng trên điều khiển TV (như Netflix, Prime Video) để mở ứng dụng bạn chọn.</string>
+</resources>

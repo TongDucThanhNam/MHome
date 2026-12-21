@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MHome" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/home_background</item>
+        <item name="android:colorBackground">@color/home_background</item>
+    </style>
+</resources>

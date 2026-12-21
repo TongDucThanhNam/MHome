@@ -1,0 +1,206 @@
+{
+  "suffix": " Photographic, cinematic color grade, high detail, natural skin tones. Absolutely no text, no letters, no numbers, no captions, no logos, no watermarks, no borders, no UI.",
+  "wideHint": " Widescreen 16:9 composition: main subject on the right half of the frame; the left 45% is darker, low-detail negative space.",
+  "posterHint": " Vertical 3:4 movie poster key art: strong central subject kept inside the middle 85% of the width, dramatic lighting, calm darker area at the bottom.",
+  "squareHint": " Square 1:1 music playlist cover art, centered composition, bold and simple.",
+  "items": [
+    {
+      "id": "hoa-dang-tren-song-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Vietnamese drama series poster: a young Vietnamese woman artisan in a simple indigo blouse holds a glowing paper lotus lantern close to her face, an old yellowed letter in her other hand, old town riverside at night behind her with hundreds of floating lanterns, warm amber and soft magenta light, mist."
+    },
+    {
+      "id": "thanh-pho-khong-ngu-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a Vietnamese medical drama: an ambulance with doors open on a rain-soaked street at night in a dense Saigon-like metropolis, two paramedics in reflective uniforms rushing a stretcher, neon reflections on wet asphalt, teal and red emergency light."
+    },
+    {
+      "id": "thanh-pho-khong-ngu-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Medical drama poster: two Vietnamese paramedics, a man and a woman in reflective uniforms, standing back to back in the rain at night, a towering neon-lit city behind them, red and teal emergency light, determined expressions."
+    },
+    {
+      "id": "mua-gio-chuong-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a Vietnamese family drama: two adult brothers on a small wooden sampan crossing a flooded Mekong Delta field at golden hour, strong wind bending coconut palms, dramatic towering clouds, warm gold and deep green."
+    },
+    {
+      "id": "mua-gio-chuong-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Family drama poster: two Vietnamese brothers standing on a wooden sampan on wide floodwater in the Mekong Delta, coconut palms bending in strong wind, huge dramatic sunset clouds, warm gold and teal."
+    },
+    {
+      "id": "nguoi-giu-hai-dang-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a mystery movie: a lone stone lighthouse on a rocky island at night during a storm, its beam cutting through heavy rain, an old keeper holding an oil lantern at the open door, crashing waves, deep navy blue with a warm beam."
+    },
+    {
+      "id": "nguoi-giu-hai-dang-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Mystery movie poster: a tall stone lighthouse on a rocky island under a stormy night sky, the beam sweeping through rain, a tiny silhouette of a man with a lantern at its base, enormous waves, deep navy and warm gold."
+    },
+    {
+      "id": "vet-nut-thoi-gian-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a sci-fi thriller: a young Vietnamese engineer in a dim cluttered workshop holds an intricate brass pocket watch that emits light through a glowing crack, dust and glass fragments frozen mid-air around him, cool cyan and gold."
+    },
+    {
+      "id": "vet-nut-thoi-gian-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Sci-fi thriller poster: a giant cracked clock face glowing cyan and gold, a young engineer standing small in front of it, shards of glass floating in the air, frozen motion, dark background."
+    },
+    {
+      "id": "dem-trang-lac-loi-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a mystery adventure: four young university friends with flashlights walking through a misty pine forest at night under an enormous full moon, cold blue fog, flashlight beams, eerie and adventurous."
+    },
+    {
+      "id": "dem-trang-lac-loi-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Mystery adventure poster: an enormous full moon above a dark misty pine forest, four tiny figures with flashlights on a winding trail, silver-blue moonlight, eerie and beautiful."
+    },
+    {
+      "id": "chuyen-tau-cuoi-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a thriller: the corridor of a vintage sleeper train at night, warm tungsten light, an old brown leather suitcase standing alone in the aisle, a passenger silhouette at the far end, rain-streaked windows with passing lights."
+    },
+    {
+      "id": "chuyen-tau-cuoi-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Thriller movie poster: an old brown leather suitcase in the middle of a dim vintage train corridor, warm tungsten light, long shadows of passengers on the walls, rain on the windows, suspense."
+    },
+    {
+      "id": "ban-giao-huong-do-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Film still from a psychological thriller: a young Vietnamese female violinist in a black gown performs alone on a dark concert stage under a single red spotlight, empty orchestra chairs behind her fading into shadow, red velvet theater."
+    },
+    {
+      "id": "ban-giao-huong-do-poster",
+      "ratio": "3:4",
+      "kind": "poster",
+      "prompt": "Psychological thriller poster: a young female violinist in a black gown under a single red spotlight, holding her violin and bow, rows of empty orchestra chairs disappearing into darkness behind her, deep red and black."
+    },
+    {
+      "id": "pho-bo-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Cooking video thumbnail: a steaming bowl of Hanoi beef pho on a rustic wooden table, thin slices of beef, fresh herbs, lime and chili on the side, soft morning window light, appetizing food photography."
+    },
+    {
+      "id": "ha-giang-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Travel video thumbnail: Ha Giang mountains in northern Vietnam, fields of pink buckwheat flowers, limestone karst peaks, a winding mountain road, golden afternoon light, a traveler with a backpack looking at the view."
+    },
+    {
+      "id": "chup-anh-dem-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Photography tutorial thumbnail: hands holding a smartphone up to photograph a neon-lit Saigon street at night, colorful bokeh, light trails from motorbikes, the phone screen shows the same scene with no interface."
+    },
+    {
+      "id": "lofi-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Lofi music video thumbnail: a cozy small apartment room at night, rain drops on a big window, warm desk lamp, a sleeping cat on the desk, blurred city lights outside, painterly anime-inspired illustration style."
+    },
+    {
+      "id": "lap-pc-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Tech video thumbnail: hands installing a graphics card into an open gaming PC with a glass side panel and purple and cyan RGB lighting on a dark desk, unbranded hardware."
+    },
+    {
+      "id": "tieng-nhat-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Language learning video thumbnail: a tidy study desk with an open notebook of soft blurred brush strokes, a cup of matcha, a cherry blossom branch in a vase, soft morning light, calm Japanese aesthetic."
+    },
+    {
+      "id": "ban-tin-toi-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "News program thumbnail: a modern television news studio at night with an empty anchor desk, a large curved LED wall showing an abstract city skyline at dusk, deep blue with warm accents, screens show only abstract imagery."
+    },
+    {
+      "id": "bong-da-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Sports highlights thumbnail: a football player in a plain unbranded red kit and plain black boots strikes the ball under stadium floodlights at night, rain droplets flying, the crowd and stands blurred into dark bokeh, perimeter boards plain dark with nothing on them, dramatic sports photography."
+    },
+    {
+      "id": "mv-mua-dong-am-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Music video still: a young Vietnamese singer in a cream wool coat smiling under warm string lights while soft snow-like particles fall, cozy winter night, dreamy pastel bokeh."
+    },
+    {
+      "id": "song-24h-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Survival vlog thumbnail: an adventurer sitting by a small campfire in a dense tropical jungle at dusk, a hammock and tarp shelter behind, fireflies, warm orange firelight against deep green."
+    },
+    {
+      "id": "nguoi-la-o-ga-wide",
+      "ratio": "16:9",
+      "kind": "wide",
+      "prompt": "Short film still: a mysterious stranger in a long coat and hat standing on an old railway station platform in thick fog at dawn, a vintage platform clock without numbers, cold teal light."
+    },
+    {
+      "id": "chill-cuoi-tuan-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "A sunlit apartment balcony with potted plants, a turntable spinning a vinyl record and a cup of iced coffee, warm pastel colors, relaxed weekend mood, film photo look."
+    },
+    {
+      "id": "ballad-viet-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "Silhouette of a guitarist sitting by a rainy window at blue hour, raindrops catching city lights, melancholic and soft."
+    },
+    {
+      "id": "vpop-hits-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "Vibrant concert stage light beams and falling confetti in magenta and electric blue, energetic pop concert atmosphere, a crowd of raised hands in silhouette."
+    },
+    {
+      "id": "acoustic-ca-phe-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "A Vietnamese phin coffee filter dripping into a glass on a wooden table beside an acoustic guitar, morning sunlight through a window, warm and calm."
+    },
+    {
+      "id": "indie-viet-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "A young woman riding a vintage motorbike along an empty pine forest road in Da Lat, faded film colors, light mist, free indie mood."
+    },
+    {
+      "id": "tap-trung-square",
+      "ratio": "1:1",
+      "kind": "square",
+      "prompt": "A minimal desk at night with a closed laptop, a small plant and a warm lamp, a window with soft city lights, calm focused mood, muted teal and amber."
+    },
+    {
+      "id": "ambient-wide",
+      "ratio": "16:9",
+      "kind": "ambient",
+      "prompt": "Abstract deep space scene: a softly glowing planet horizon curving across the lower right, an indigo and violet nebula, fine starfield, calm and premium, very dark on the left side. Digital art, smooth gradients."
+    }
+  ]
+}

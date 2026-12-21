@@ -1,0 +1,87 @@
+package com.eragear.mhome.ui.home
+
+import com.eragear.mhome.data.tv.ChannelRow
+import com.eragear.mhome.data.tv.PreviewChannel
+import com.eragear.mhome.data.tv.PreviewProgram
+import com.eragear.mhome.data.tv.WatchNextProgram
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Row order, hidden rows and row keys (HomeContent.rows; docs/design/design-language.md, "Rows"). */
+class HomeRowsTest {
+
+    private fun channel(id: Long, pkg: String, name: String, internalId: String? = null) =
+        ChannelRow(
+            PreviewChannel(id, pkg, name, browsable = false, appLinkUri = null, internalProviderId = internalId),
+            listOf(PreviewProgram(id * 100, pkg, id, "Program $id")),
+        )
+
+    private val films = channel(7, "films", "Phim mới cập nhật")
+    private val picks = channel(3, "tube", "Đề xuất cho bạn")
+    private val music = channel(5, "tube", "Âm nhạc")
+    private val watching = listOf(WatchNextProgram(1, "films", "Đang xem"))
+
+    private fun content(order: List<String> = emptyList(), hidden: Set<String> = emptySet()) = HomeContent(
+        listingsGranted = true,
+        apps = emptyList(),
+        continueWatching = watching,
+        channelRows = listOf(picks, music, films),
+        inputs = emptyList(),
+        tvProviderError = null,
+        rowOrder = order,
+        hiddenRows = hidden,
+    )
+
+    private val HomeContent.keys get() = rows.map { it.key }
+
+    @Test
+    fun `default order is first channel, apps, continue watching, other channels, then the footer`() {
+        assertEquals(
+            listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:tube/name:Âm nhạc", "ch:films/name:Phim mới cập nhật", "footer"),
+            content().keys,
+        )
+        assertEquals(RowKind.Immersive, content().rows.first().kind)
+    }
+
+    @Test
+    fun `a saved order moves a row to the top, where it becomes the immersive row`() {
+        val films = "ch:films/name:Phim mới cập nhật"
+        val c = content(order = listOf(films, "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc"))
+        assertEquals(listOf(films, "apps", "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc", "footer"), c.keys)
+        assertEquals(RowKind.Immersive, c.rows.first().kind)
+        assertEquals(RowKind.Cards, c.rows[2].kind)
+        // The hero carousel follows the row order too.
+        assertEquals("p:700", c.slides.first().item.key)
+    }
+
+    @Test
+    fun `hidden rows leave the screen and the carousel but stay in the customize list`() {
+        val music = "ch:tube/name:Âm nhạc"
+        val c = content(hidden = setOf(music))
+        assertEquals(listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:films/name:Phim mới cập nhật", "footer"), c.keys)
+        assertEquals(listOf("p:300", "p:700"), c.slides.map { it.item.key })
+        assertEquals(4, c.contentRows.size)
+    }
+
+    @Test
+    fun `hiding the first row promotes the next visible one`() {
+        val c = content(hidden = setOf("ch:tube/name:Đề xuất cho bạn"))
+        assertEquals(listOf("continue", "apps", "ch:tube/name:Âm nhạc", "ch:films/name:Phim mới cập nhật", "footer"), c.keys)
+        assertEquals(RowKind.Immersive, c.rows.first().kind)
+    }
+
+    @Test
+    fun `with every content row hidden only the apps and the way back remain`() {
+        val all = content().contentRows.map { it.key }.toSet()
+        assertEquals(listOf("apps", "footer"), content(hidden = all).keys)
+    }
+
+    @Test
+    fun `row keys prefer the app's own channel id and keep same-named channels apart`() {
+        assertEquals("ch:tube/id:music-1", channel(9, "tube", "Âm nhạc", internalId = "music-1").channel.rowKey())
+        assertEquals("ch:tube/name:Âm nhạc", channel(9, "tube", "Âm nhạc", internalId = " ").channel.rowKey())
+        val twin = channel(11, "tube", "Âm nhạc")
+        val c = content().copy(channelRows = listOf(picks, music, twin))
+        assertEquals(listOf("ch:tube/name:Âm nhạc", "ch:tube/name:Âm nhạc#11"), c.contentRows.map { it.key }.filter { "Âm" in it })
+    }
+}

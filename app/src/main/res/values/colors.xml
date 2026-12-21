@@ -1,0 +1,4 @@
+<resources>
+    <!-- Mirrors ui/theme/HomeColors.Background so no lighter frame shows before Compose draws. -->
+    <color name="home_background">#FF0E0E0F</color>
+</resources>

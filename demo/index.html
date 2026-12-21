@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MHome · demo giao diện</title>
+<!--
+  Interactive prototype of the MHome home screen (1920×1080 TV canvas, scaled to fit).
+  Data below is mock data shaped exactly like TvProvider rows; channelRows()/continueWatching() mirror
+  app/src/main/java/.../data/tv/TvRows.kt. Keys: arrows, Enter, Esc/Backspace, I (raw row), H (help).
+  Offline on purpose: no network and no web fonts. The images in art/ are AI-generated stand-ins for
+  the poster_art_uri / thumbnail_uri files that real apps publish (see art/README.md).
+-->
+<style>
+:root{
+  --bg:#07080D; --surface:#12141C; --text:#F4F5FA; --text2:#9CA3B8; --text3:#6B7280;
+  --a1:#7B8CFF; --a2:#C46CFF;
+  --margin:96px; --gap:28px; --radius:16px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --font:"Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased}
+#tv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--bg);transform:translate(-50%,-50%) scale(var(--s,1))}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg .f{fill:currentColor;stroke:none}
+
+/* Backdrop: two layers cross-fade so the hero never flashes empty. */
+.backdrop{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .5s var(--ease)}
+.backdrop.show{opacity:1}
+.backdrop i{position:absolute;inset:0;background:center right/cover no-repeat;transform:scale(1.04);transition:transform 6s linear}
+.backdrop.show i{transform:scale(1)}
+/* Square or poster art cannot fill 16:9: blur it into a color field and show it crisp as a cover. */
+.backdrop.soft i{inset:-80px;filter:blur(60px) saturate(1.3) brightness(.7)}
+.grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+.scrim{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(7,8,13,.8) 0%,rgba(7,8,13,0) 17%),
+  linear-gradient(90deg,rgba(7,8,13,.97) 0%,rgba(7,8,13,.86) 28%,rgba(7,8,13,.35) 58%,rgba(7,8,13,0) 78%),
+  linear-gradient(0deg,var(--bg) 0%,rgba(7,8,13,.94) 40%,rgba(7,8,13,.15) 66%,rgba(7,8,13,0) 80%)}
+.cover{position:absolute;right:160px;bottom:492px;width:390px;height:390px;border-radius:20px;background:center/cover no-repeat;z-index:2;opacity:0;transform:translateY(14px) scale(.97);
+  box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);transition:opacity .4s var(--ease),transform .5s var(--ease)}
+.cover[data-shape="poster"]{width:290px;height:435px}
+.cover.show{opacity:1;transform:none}
+
+/* Top bar */
+.topbar{position:absolute;top:40px;left:var(--margin);right:var(--margin);height:56px;display:flex;align-items:center;gap:20px;z-index:5}
+.brand{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.mark{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center;box-shadow:0 0 24px rgba(160,120,255,.45)}
+.mark::after{content:"";width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid var(--bg);transform:translateY(-1px)}
+.spacer{flex:1}
+.pill{height:52px;padding:0 22px;border-radius:26px;display:flex;align-items:center;gap:10px;font-size:20px;color:#D5D9E4;background:rgba(18,20,28,.55);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .16s var(--ease),background .16s,color .16s,box-shadow .16s}
+.pill svg{width:24px;height:24px}
+.pill.focused{background:var(--text);color:#0b0c12;transform:scale(1.06);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.clock{font-size:26px;font-weight:600;text-align:right;line-height:1.1;margin-left:12px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.clock small{display:block;font-size:16px;font-weight:500;color:var(--text2)}
+
+/* Hero: anchored just above the rows, so short and long text both sit close to the content. */
+.hero{position:absolute;left:var(--margin);bottom:492px;width:900px;z-index:4;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.hero.fading{opacity:0;transform:translateY(8px)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:650;color:var(--text2);letter-spacing:.06em;text-transform:uppercase}
+.eyebrow b{font-weight:650;color:var(--text3)}
+.chip{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.chip svg{width:18px;height:18px;stroke-width:2}
+.hero h1{margin-top:16px;font-size:74px;line-height:1.04;font-weight:800;letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.hero h1.long{font-size:58px;line-height:1.08}
+.meta{margin-top:18px;display:flex;align-items:center;gap:14px;font-size:22px;color:#B7BDCC;flex-wrap:wrap}
+.badge{padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.14);color:var(--text);font-size:18px;font-weight:650;backdrop-filter:blur(6px)}
+.meta .dot{width:5px;height:5px;border-radius:50%;background:var(--text3)}
+.hero-progress{margin-top:20px;display:flex;align-items:center;gap:16px;font-size:20px;font-weight:600;color:#D7DBE6}
+.hero-progress .track2{width:360px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.hero-progress i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.desc{margin-top:16px;font-size:24px;line-height:1.45;color:#C9CEDB;max-width:800px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.hint{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--text2)}
+.key{min-width:44px;height:32px;padding:0 10px;border-radius:8px;border:1.5px solid rgba(255,255,255,.35);display:inline-grid;place-items:center;font-size:16px;font-weight:700;color:var(--text)}
+
+/* Rows */
+.rows-view{position:absolute;left:0;right:0;top:616px;bottom:0;overflow:hidden;z-index:3}
+.rows{position:absolute;left:0;right:0;top:0;transition:transform .32s var(--ease)}
+.row{padding:0 0 34px;transition:opacity .25s}
+.row-head{height:52px;display:flex;align-items:center;gap:16px;padding-left:var(--margin);font-size:27px;font-weight:650}
+.row-head .from{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:500;color:var(--text3)}
+.row-head .chip{width:24px;height:24px;border-radius:7px}
+.row-head .chip svg{width:14px;height:14px}
+.track{display:flex;gap:var(--gap);padding:14px var(--margin) 18px;transition:transform .3s var(--ease);will-change:transform}
+.row:not(.active){opacity:.72}
+
+.card{position:relative;flex:none;border-radius:var(--radius);overflow:hidden;background:var(--surface);transition:transform .16s var(--ease),box-shadow .16s var(--ease);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);pointer-events:none}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.card img.ok{opacity:1}
+.card .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 30%,rgba(0,0,0,0) 56%)}
+.card .label{position:absolute;left:18px;right:18px;bottom:14px;font-weight:700;line-height:1.18;text-shadow:0 2px 10px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .sub{display:block;margin-top:4px;font-size:17px;font-weight:500;color:#D7DBE6}
+.card .dur{position:absolute;right:10px;top:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);font-size:15px;font-weight:650;letter-spacing:.02em}
+.card .bar{position:absolute;left:18px;right:18px;bottom:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.card .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2))}
+
+/* App cards stand in for the banners PackageManager returns. */
+.app{width:284px;height:160px;
+  background:radial-gradient(120% 110% at 0% 0%,rgba(255,255,255,.2),rgba(255,255,255,0) 52%),linear-gradient(140deg,var(--c1),var(--c2))}
+.app .ico{position:absolute;left:22px;top:20px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+.app .ico svg{width:30px;height:30px}
+.app .big{position:absolute;right:-26px;bottom:-30px;width:150px;height:150px;color:#fff;opacity:.13;transform:rotate(-12deg)}
+.app .big svg{width:100%;height:100%;stroke-width:1.4}
+.app .name{position:absolute;left:22px;right:18px;bottom:18px;font-size:24px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.app.add{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.app.add .ico{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.wide{width:420px;height:236px}
+.wide .label{font-size:24px;bottom:30px}
+.thumb{width:336px;height:189px}
+.thumb .label{font-size:20px}
+.poster{width:196px;height:294px}
+.poster .label{left:12px;right:12px;bottom:16px;font-size:20px;font-weight:800;line-height:1.12;text-transform:uppercase;letter-spacing:.03em;text-align:center}
+.square{width:220px;height:220px}
+.square .label{font-size:20px}
+.card.focused{transform:scale(1.08);z-index:2;box-shadow:0 0 0 4px #fff,0 24px 60px rgba(0,0,0,.7),0 0 70px rgba(140,120,255,.35)}
+
+/* Overlays */
+.toast{position:absolute;left:50%;bottom:54px;transform:translate(-50%,30px);opacity:0;padding:18px 28px;border-radius:18px;background:rgba(18,20,28,.92);backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);font-size:21px;z-index:9;transition:opacity .2s,transform .25s var(--ease);max-width:1400px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast code{font-family:Consolas,"Cascadia Mono",monospace;color:#B9C3FF;font-size:19px}
+.toast .sep{width:1px;height:24px;background:rgba(255,255,255,.14);margin:0 6px}
+.inspector{position:absolute;top:0;right:0;bottom:0;width:620px;padding:40px 40px 40px 44px;background:rgba(10,11,17,.94);backdrop-filter:blur(14px);box-shadow:-30px 0 80px rgba(0,0,0,.5);z-index:8;transform:translateX(100%);transition:transform .3s var(--ease);overflow:hidden}
+.inspector.show{transform:none}
+.inspector h2{font-size:26px;margin-bottom:6px}
+.inspector p{font-size:18px;color:var(--text2);line-height:1.5}
+.inspector pre{margin-top:18px;padding:20px;border-radius:14px;background:rgba(255,255,255,.05);font:16px/1.55 Consolas,"Cascadia Mono",monospace;color:#D6DBFF;white-space:pre-wrap;word-break:break-all;max-height:640px;overflow:hidden}
+.inspector .stats{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.inspector .stats span{padding:6px 12px;border-radius:10px;background:rgba(123,140,255,.14);color:#C9D0FF;font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="tv">
+  <div class="backdrop" id="bdA"><i></i></div>
+  <div class="backdrop" id="bdB"><i></i></div>
+  <div class="grain"></div>
+  <div class="scrim"></div>
+  <div class="cover" id="cover"></div>
+
+  <div class="topbar">
+    <div class="brand"><div class="mark"></div>MHome</div>
+    <div class="spacer"></div>
+    <div class="pill" data-top="0"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M10 9l2 2 2-2"/></svg>Nguồn vào</div>
+    <div class="pill" data-top="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</div>
+    <div class="clock" id="clock"></div>
+  </div>
+
+  <div class="hero" id="hero"></div>
+
+  <div class="rows-view"><div class="rows" id="rows"></div></div>
+
+  <div class="inspector" id="inspector"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Constants mirrored from android.media.tv.TvContract ---------- */
+const ASPECT = { R16_9: 0, R3_2: 1, R4_3: 2, R1_1: 3, R2_3: 4, MOVIE_POSTER: 5, R3_4: 6 };
+const TYPE = { MOVIE: 0, TV_SERIES: 1, TV_EPISODE: 3, CLIP: 4, PLAYLIST: 10 };
+const TYPE_LABEL = { 0: "Phim lẻ", 1: "Phim bộ", 3: "Tập phim", 4: "Video", 10: "Danh sách phát" };
+const NOW = Date.now(), MIN = 60000, HOUR = 60 * MIN;
+
+/* ---------- Mock device data (shape = what TvProviderSource / LaunchableAppsSource return) ---------- */
+// Stand-in for the image files apps publish; see art/README.md.
+const art = name => "art/" + name + ".webp";
+const AMBIENT = art("ambient-wide");
+
+// colors + icon stand in for the app banner PackageManager would return.
+const APPS = [
+  { package_name: "com.example.filmzone", label: "FilmZone", colors: ["#6A4BE0", "#A24BD8"], icon: "film" },
+  { package_name: "com.google.android.youtube.tv", label: "YouTube", colors: ["#D23A33", "#7E1616"], icon: "play" },
+  { package_name: "com.mitv.livetv", label: "Live TV", colors: ["#2C62D6", "#122E73"], icon: "tv" },
+  { package_name: "org.localsend.localsend_app", label: "LocalSend", colors: ["#16958F", "#0B4A55"], icon: "send" },
+  { package_name: "com.android.vending", label: "Cửa hàng Play", colors: ["#22995F", "#0C4A33"], icon: "store" },
+];
+const AF = "com.example.filmzone", YT = "com.google.android.youtube.tv";
+
+let nextId = 100;
+function program(pkg, channel_id, type, title, short_description, aspect, extra = {}) {
+  return {
+    _id: nextId++, package_name: pkg, channel_id, type, title, short_description,
+    poster_art_aspect_ratio: aspect, browsable: 1, searchable: 1, weight: 0,
+    intent_uri: pkg === AF ? "filmzone://detail/" + slug(title) : "https://www.youtube.com/watch?v=" + slug(title).slice(0, 11),
+    ...extra,
+  };
+}
+// FilmZone publishes a 2:3 poster plus a 16:9 thumbnail for every title.
+function film(type, title, short_description, long_description) {
+  const s = slug(title);
+  return program(AF, 7, type, title, short_description, ASPECT.MOVIE_POSTER, { poster_art_uri: art(s + "-poster"), thumbnail_uri: art(s + "-wide"), long_description });
+}
+function clip(channel_id, title, short_description, image, duration_millis) {
+  return program(YT, channel_id, TYPE.CLIP, title, short_description, ASPECT.R16_9, { poster_art_uri: art(image + "-wide"), duration_millis });
+}
+function playlist(title, short_description, image) {
+  return program(YT, 5, TYPE.PLAYLIST, title, short_description, ASPECT.R1_1, { poster_art_uri: art(image + "-square") });
+}
+function weighted(list) { list.forEach((p, i) => (p.weight = list.length - i)); return list; }
+
+const TV_PROVIDER = {
+  channels: [
+    { _id: 1, package_name: "com.mitv.livetv", type: "TYPE_DVB_T2", display_name: "Kênh mặt đất", browsable: 1 },
+    { _id: 3, package_name: YT, type: "TYPE_PREVIEW", display_name: "Đề xuất cho bạn", browsable: 0, app_link_intent_uri: "https://www.youtube.com/" },
+    { _id: 4, package_name: YT, type: "TYPE_PREVIEW", display_name: "Thịnh hành", browsable: 0, app_link_intent_uri: "https://www.youtube.com/feed/trending" },
+    { _id: 5, package_name: YT, type: "TYPE_PREVIEW", display_name: "YouTube Music", browsable: 0, app_link_intent_uri: "https://music.youtube.com/" },
+    { _id: 7, package_name: AF, type: "TYPE_PREVIEW", display_name: "Phim mới cập nhật", browsable: 0, app_link_intent_uri: "filmzone://home" },
+  ],
+  preview_programs: [
+    ...weighted([
+      film(TYPE.TV_SERIES, "Hoa Đăng Trên Sông", "Tập 12/24 • 2026 • FHD", "Một nghệ nhân làm đèn hoa đăng ở phố cổ vô tình nhặt được bức thư gửi từ ba mươi năm trước, kéo cô vào bí mật của cả dòng họ."),
+      film(TYPE.TV_SERIES, "Thành Phố Không Ngủ", "Tập 8/16 • 2026 • FHD", "Ca trực đêm của một đội cấp cứu giữa lòng đô thị mười triệu dân, nơi mỗi cuộc gọi là một câu chuyện."),
+      film(TYPE.TV_SERIES, "Mùa Gió Chướng", "Tập 20/20 • 2025 • HD", "Hai anh em trở về miền Tây sau mười năm xa quê, đối mặt với món nợ cũ và mùa nước nổi bất thường."),
+      film(TYPE.MOVIE, "Người Giữ Hải Đăng", "2025 • 1g 58p • FHD", "Người gác hải đăng cuối cùng trên đảo xa đón một vị khách lạ trong đêm bão, và hòn đảo bắt đầu thay đổi."),
+      film(TYPE.TV_SERIES, "Vết Nứt Thời Gian", "Tập 4/10 • 2026 • 4K", "Một kỹ sư phát hiện chiếc đồng hồ có thể tua ngược đúng bảy phút — đủ để thay đổi mọi thứ, hoặc phá hỏng tất cả."),
+      film(TYPE.MOVIE, "Đêm Trăng Lạc Lối", "2026 • 1g 42p • FHD", "Chuyến cắm trại của nhóm bạn đại học biến thành cuộc tìm đường trong khu rừng không có trên bản đồ."),
+      film(TYPE.MOVIE, "Chuyến Tàu Cuối", "2024 • 2g 05p • FHD", "Mười hai hành khách, một chuyến tàu đêm Bắc – Nam và một chiếc vali không ai nhận."),
+      film(TYPE.TV_SERIES, "Bản Giao Hưởng Đỏ", "Tập 6/12 • 2026 • FHD", "Nghệ sĩ violin trẻ bước vào dàn nhạc danh tiếng và nhận ra mỗi buổi diễn đều có một người biến mất."),
+    ]),
+    // The user removed this card from a home screen: browsable = 0, so it must not show.
+    program(AF, 7, TYPE.MOVIE, "Phim đã bị người dùng ẩn", "", ASPECT.MOVIE_POSTER, { browsable: 0, weight: 99 }),
+    ...weighted([
+      clip(3, "Phở bò tại nhà chuẩn vị Hà Nội", "Bếp Nhà Mình • 1,2 Tr lượt xem • 3 ngày trước", "pho-bo", 18 * MIN + 42000),
+      clip(3, "Hà Giang mùa hoa tam giác mạch", "Đi Đâu Đó • 860 N lượt xem • 1 tuần trước", "ha-giang", 24 * MIN + 10000),
+      clip(3, "7 mẹo chụp ảnh đêm bằng điện thoại", "Góc Ảnh • 420 N lượt xem • 5 ngày trước", "chup-anh-dem", 11 * MIN + 5000),
+      clip(3, "Lofi chill cho buổi tối mưa", "Lofi Sài Gòn • 3,4 Tr lượt xem • 2 tháng trước", "lofi", HOUR + 2 * MIN),
+      clip(3, "Tự lắp PC chơi game 2026", "Phần Cứng Vui • 210 N lượt xem • 2 ngày trước", "lap-pc", 21 * MIN + 37000),
+      clip(3, "Học tiếng Nhật trong 30 phút", "Nihongo Mỗi Ngày • 95 N lượt xem • 1 ngày trước", "tieng-nhat", 30 * MIN + 2000),
+    ]),
+    ...weighted([
+      clip(4, "Bản tin tối 13/12", "Thời Sự 24h • 2,1 Tr lượt xem • 3 giờ trước", "ban-tin-toi", 25 * MIN),
+      clip(4, "Highlights: trận cầu đỉnh cao cuối tuần", "Bóng Đá Plus • 4,8 Tr lượt xem • 1 ngày trước", "bong-da", 9 * MIN + 58000),
+      clip(4, "MV mới: Mùa Đông Ấm", "Nhạc Việt Official • 6 Tr lượt xem • 2 ngày trước", "mv-mua-dong-am", 4 * MIN + 12000),
+      clip(4, "Thử thách sống 24 giờ trong rừng", "Khám Phá Cùng Tôi • 1,7 Tr lượt xem • 4 ngày trước", "song-24h", 27 * MIN + 44000),
+      clip(4, "Phim ngắn: Người Lạ Ở Ga", "Studio Nhỏ • 730 N lượt xem • 6 ngày trước", "nguoi-la-o-ga", 15 * MIN + 20000),
+    ]),
+    ...weighted([
+      playlist("Chill cuối tuần", "Danh sách phát • 48 bài", "chill-cuoi-tuan"),
+      playlist("Ballad Việt", "Danh sách phát • 60 bài", "ballad-viet"),
+      playlist("V-Pop Hits 2026", "Danh sách phát • 50 bài", "vpop-hits"),
+      playlist("Acoustic cà phê sáng", "Danh sách phát • 35 bài", "acoustic-ca-phe"),
+      playlist("Indie Việt", "Danh sách phát • 42 bài", "indie-viet"),
+      playlist("Tập trung làm việc", "Danh sách phát • 3 giờ", "tap-trung"),
+    ]),
+  ],
+  watch_next_programs: [
+    { _id: 201, package_name: AF, type: TYPE.TV_EPISODE, watch_next_type: 0, title: "Hoa Đăng Trên Sông", episode_title: "Tập 11",
+      short_description: "Tập 11 • Còn 25 phút", last_engagement_time_utc_millis: NOW - 2 * HOUR,
+      last_playback_position_millis: 19 * MIN, duration_millis: 44 * MIN, poster_art_uri: art("hoa-dang-tren-song-wide"), poster_art_aspect_ratio: ASPECT.R16_9,
+      intent_uri: "filmzone://resume/hoa-dang-tren-song", browsable: 1, long_description: "Đêm hội hoa đăng, cô tìm thấy dòng chữ khắc dưới chân cây đèn cổ — trùng khớp với nét chữ trong bức thư." },
+    { _id: 202, package_name: AF, type: TYPE.MOVIE, watch_next_type: 0, title: "Người Giữ Hải Đăng", episode_title: null,
+      short_description: "Còn 1 giờ 6 phút", last_engagement_time_utc_millis: NOW - 26 * HOUR,
+      last_playback_position_millis: 52 * MIN, duration_millis: 118 * MIN, poster_art_uri: art("nguoi-giu-hai-dang-wide"), poster_art_aspect_ratio: ASPECT.R16_9,
+      intent_uri: "filmzone://resume/nguoi-giu-hai-dang", browsable: 1, long_description: "Cơn bão kéo dài sang ngày thứ ba và vị khách lạ bắt đầu nói về một con tàu chưa từng cập bến." },
+    { _id: 203, package_name: AF, type: TYPE.TV_EPISODE, watch_next_type: 0, title: "Mùa Gió Chướng", episode_title: "Tập 3",
+      short_description: "Tập 3 • Còn 33 phút", last_engagement_time_utc_millis: NOW - 3 * 24 * HOUR,
+      last_playback_position_millis: 12 * MIN, duration_millis: 45 * MIN, poster_art_uri: art("mua-gio-chuong-wide"), poster_art_aspect_ratio: ASPECT.R16_9,
+      intent_uri: "filmzone://resume/mua-gio-chuong", browsable: 1, long_description: "Con nước lên sớm hơn mọi năm, và người cha để lại cho hai anh em một chiếc ghe cùng một món nợ." },
+  ],
+};
+
+/* ---------- Row rules: keep in sync with data/tv/TvRows.kt ---------- */
+// launchable: packages still installed with a TV launcher entry; rows from uninstalled apps linger in TvProvider.
+function channelRows(snap, launchable = null, maxPerRow = 20) {
+  const byChannel = new Map();
+  for (const p of snap.preview_programs) {
+    if (p.browsable === 0 || !p.title.trim()) continue;
+    if (!byChannel.has(p.channel_id)) byChannel.set(p.channel_id, []);
+    byChannel.get(p.channel_id).push(p);
+  }
+  return snap.channels
+    .filter(c => c.type === "TYPE_PREVIEW")          // tuner/EPG channels share the table
+    .filter(c => !launchable || launchable.has(c.package_name))
+    .map(c => ({
+      channel: c,
+      programs: (byChannel.get(c._id) || [])
+        .filter(p => p.package_name === c.package_name)
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, maxPerRow),
+    }))
+    .filter(r => r.programs.length)
+    .sort((a, b) => a.channel.package_name.localeCompare(b.channel.package_name) || a.channel._id - b.channel._id);
+}
+function continueWatching(snap, launchable = null, max = 20) {
+  return snap.watch_next_programs
+    .filter(w => w.browsable !== 0 && w.title.trim())
+    .filter(w => !launchable || launchable.has(w.package_name))
+    .sort((a, b) => b.last_engagement_time_utc_millis - a.last_engagement_time_utc_millis)
+    .slice(0, max);
+}
+function progress(w) { return w.duration_millis > 0 ? Math.min(1, Math.max(0, w.last_playback_position_millis / w.duration_millis)) : null; }
+
+/* ---------- Helpers ---------- */
+function slug(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function uniq(list) { return list.filter((m, i, a) => m && a.indexOf(m) === i); }
+function fmtDur(ms) { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); }
+function remaining(w) { const left = Math.max(0, w.duration_millis - w.last_playback_position_millis), mins = Math.max(1, Math.round(left / MIN)); return mins >= 60 ? `Còn ${Math.floor(mins / 60)} giờ ${mins % 60} phút` : `Còn ${mins} phút`; }
+// Cards ask for a card-sized copy of 16:9 art, the way the app's image loader caps decode size.
+function cardArt(uri) { return uri.replace(/-wide\.webp$/, "-wide.sm.webp"); }
+
+const ICONS = {
+  film: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path class="f" d="M10 8.8v6.4l5.4-3.2z"/>',
+  play: '<circle cx="12" cy="12" r="8.5"/><path class="f" d="M10.2 8.6v6.8l5.6-3.4z"/>',
+  tv: '<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8.5 3.5l3.5 4 3.5-4"/>',
+  send: '<path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/>',
+  store: '<path d="M5 8.5h14l-1.1 10.6a1.2 1.2 0 0 1-1.2 1H7.3a1.2 1.2 0 0 1-1.2-1z"/><path d="M9 11V7.5a3 3 0 0 1 6 0V11"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+function icon(name) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`; }
+function appVars(app) { return `--c1:${app.colors[0]};--c2:${app.colors[1]}`; }
+function chipHtml(app) { return `<span class="chip" style="${appVars(app)}">${icon(app.icon)}</span>`; }
+
+/* ---------- View model ---------- */
+const appByPkg = Object.fromEntries(APPS.map(a => [a.package_name, a]));
+const LAUNCHABLE = new Set(APPS.map(a => a.package_name));
+const rowsCR = channelRows(TV_PROVIDER, LAUNCHABLE), rowsCW = continueWatching(TV_PROVIDER, LAUNCHABLE);
+const ROWS = [
+  { kind: "apps", title: "Ứng dụng", items: [...APPS.map(a => ({ kind: "app", app: a })), { kind: "add" }] },
+  ...(rowsCW.length ? [{ kind: "continue", title: "Tiếp tục xem", items: rowsCW.map(w => ({ kind: "watchNext", row: w })) }] : []),
+  ...rowsCR.map(r => ({ kind: "channel", title: r.channel.display_name, channel: r.channel, items: r.programs.map(p => ({ kind: "program", row: p })) })),
+];
+
+function shapeOf(aspect) {
+  return aspect === ASPECT.MOVIE_POSTER || aspect === ASPECT.R2_3 || aspect === ASPECT.R3_4 ? "poster" : aspect === ASPECT.R1_1 ? "square" : "thumb";
+}
+function sizeClass(item) {
+  if (item.kind === "app" || item.kind === "add") return "app";
+  if (item.kind === "watchNext") return "wide";
+  return shapeOf(item.row.poster_art_aspect_ratio);
+}
+function imgHtml(uri, shape) { return uri ? `<img src="${shape === "poster" || shape === "square" ? uri : cardArt(uri)}" alt="" decoding="async">` : ""; }
+
+function cardHtml(item) {
+  const size = sizeClass(item);
+  if (item.kind === "add") return `<div class="card app add"><span class="ico">${icon("plus")}</span><span class="name">Thêm ứng dụng</span></div>`;
+  if (item.kind === "app") return `<div class="card app" style="${appVars(item.app)}"><span class="big">${icon(item.app.icon)}</span><span class="ico">${icon(item.app.icon)}</span><span class="name">${item.app.label}</span></div>`;
+  const r = item.row, img = imgHtml(r.poster_art_uri, size);
+  if (item.kind === "watchNext") {
+    const p = progress(r);
+    return `<div class="card wide">${img}<div class="shade"></div><div class="label">${r.title}<span class="sub">${[r.episode_title, remaining(r)].filter(Boolean).join(" · ")}</span></div>${p !== null ? `<div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div>` : ""}</div>`;
+  }
+  const dur = r.duration_millis ? `<span class="dur">${fmtDur(r.duration_millis)}</span>` : "";
+  return `<div class="card ${size}">${img}<div class="shade"></div><div class="label">${r.title}</div>${dur}</div>`;
+}
+
+const rowsEl = document.getElementById("rows");
+rowsEl.innerHTML = ROWS.map((row, ri) => {
+  const app = row.channel ? appByPkg[row.channel.package_name] : null;
+  const from = app ? `<span class="from">${chipHtml(app)}từ ${app.label}</span>` : "";
+  return `<section class="row" data-row="${ri}"><div class="row-head">${row.title}${from}</div><div class="track">${row.items.map(cardHtml).join("")}</div></section>`;
+}).join("");
+rowsEl.querySelectorAll("img").forEach(im => im.complete && im.naturalWidth ? im.classList.add("ok") : im.addEventListener("load", () => im.classList.add("ok")));
+
+/* ---------- Focus + navigation ---------- */
+const state = { row: 0, col: 0, top: false, topCol: 0, memory: ROWS.map(() => 0), inspector: false };
+const rowEls = [...rowsEl.children], trackEls = rowEls.map(r => r.querySelector(".track")), pills = [...document.querySelectorAll(".pill")];
+
+function render() {
+  document.querySelectorAll(".card.focused,.pill.focused").forEach(e => e.classList.remove("focused"));
+  rowEls.forEach((el, i) => el.classList.toggle("active", !state.top && i === state.row));
+  if (state.top) { pills[state.topCol].classList.add("focused"); return; }
+  const track = trackEls[state.row], card = track.children[state.col];
+  card.classList.add("focused");
+  // Keep the focused card at the row's left edge until the row runs out of content.
+  const viewW = 1920 - 2 * 96, maxX = Math.max(0, track.scrollWidth - 2 * 96 - viewW);
+  const x = Math.min(card.offsetLeft - 96, maxX);
+  track.style.transform = `translateX(${-Math.max(0, x)}px)`;
+  rowsEl.style.transform = `translateY(${-rowEls[state.row].offsetTop}px)`;
+  updateHero();
+  if (state.inspector) renderInspector();
+}
+
+function move(dr, dc) {
+  if (state.top) {
+    if (dr > 0) state.top = false;
+    else if (dc) state.topCol = Math.max(0, Math.min(pills.length - 1, state.topCol + dc));
+    return render();
+  }
+  if (dc) { state.col = Math.max(0, Math.min(ROWS[state.row].items.length - 1, state.col + dc)); state.memory[state.row] = state.col; }
+  if (dr < 0 && state.row === 0) { state.top = true; return render(); }
+  if (dr) {
+    const target = Math.max(0, Math.min(ROWS.length - 1, state.row + dr));
+    if (target !== state.row) { state.row = target; state.col = Math.min(state.memory[target], ROWS[target].items.length - 1); }
+  }
+  render();
+}
+
+/* ---------- Hero ---------- */
+const heroEl = document.getElementById("hero"), coverEl = document.getElementById("cover");
+const bdA = document.getElementById("bdA"), bdB = document.getElementById("bdB");
+let frontBd = bdA, heroKey = "", heroTimer = 0;
+
+// Prefer 16:9 art for the backdrop; otherwise blur the poster/square and show it crisp as a cover.
+function heroArt(r) {
+  if (r.thumbnail_uri) return { url: r.thumbnail_uri, full: true };
+  const shape = shapeOf(r.poster_art_aspect_ratio);
+  return { url: r.poster_art_uri || AMBIENT, full: shape === "thumb" || !r.poster_art_uri, shape };
+}
+function programMeta(p) {
+  return uniq([TYPE_LABEL[p.type], ...p.short_description.split(" • "), p.duration_millis ? fmtDur(p.duration_millis) : null]);
+}
+function heroFor(item, row) {
+  const ambient = { url: AMBIENT, full: true };
+  if (item.kind === "add") return { key: "add", eyebrow: "MHome", title: "Thêm ứng dụng", meta: [], desc: "Mở Cửa hàng Play để cài thêm ứng dụng TV. Ứng dụng nào đăng kênh hoặc Watch Next theo chuẩn Android TV sẽ tự xuất hiện ở đây.", hint: "Mở Cửa hàng Play", art: ambient };
+  if (item.kind === "app") {
+    const a = item.app, cr = rowsCR.find(r => r.channel.package_name === a.package_name), top = cr && cr.programs[0];
+    if (top) return { key: "app:" + a.package_name, app: a, eyebrow: "Nổi bật trên " + a.label, title: top.title, meta: programMeta(top), desc: top.long_description || "", hint: "Mở " + a.label, art: heroArt(top) };
+    return { key: "app:" + a.package_name, app: a, eyebrow: "Ứng dụng", title: a.label, meta: [], desc: "Ứng dụng này chưa đăng kênh hay Watch Next nào lên màn hình chính.", hint: "Mở " + a.label, art: ambient };
+  }
+  const r = item.row, src = appByPkg[r.package_name], isWn = item.kind === "watchNext";
+  return {
+    key: (isWn ? "wn:" : "p:") + r._id, app: src, title: r.title,
+    eyebrow: isWn ? "Tiếp tục xem · " + src.label : src.label + " · " + row.channel.display_name,
+    meta: isWn ? [TYPE_LABEL[r.type], r.episode_title].filter(Boolean) : programMeta(r),
+    progress: isWn ? progress(r) : null, left: isWn ? remaining(r) : null,
+    desc: r.long_description || "", hint: (isWn ? "Xem tiếp trên " : "Mở trong ") + src.label,
+    art: heroArt(r),
+  };
+}
+
+const decoded = new Map();
+function preload(url) {
+  if (!decoded.has(url)) { const im = new Image(); im.src = url; decoded.set(url, im.decode().catch(() => {})); }
+  return decoded.get(url);
+}
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+function heroHtml(h) {
+  return (h.eyebrow ? `<div class="eyebrow">${h.app ? chipHtml(h.app) : ""}${h.eyebrow}</div>` : "") +
+    `<h1 class="${h.title.length > 24 ? "long" : ""}">${h.title}</h1>` +
+    (h.meta.length ? `<div class="meta">${h.meta.map((m, i) => i === 0 ? `<span class="badge">${m}</span>` : `<span>${m}</span>`).join('<span class="dot"></span>')}</div>` : "") +
+    (h.progress != null ? `<div class="hero-progress"><span class="track2"><i style="width:${(h.progress * 100).toFixed(1)}%"></i></span>${h.left}</div>` : "") +
+    (h.desc ? `<p class="desc">${h.desc}</p>` : "") +
+    `<div class="hint"><span class="key">OK</span>${h.hint}</div>`;
+}
+function updateHero() {
+  const row = ROWS[state.row], hero = heroFor(row.items[state.col], row);
+  if (hero.key === heroKey) return;
+  heroKey = hero.key;
+  heroEl.classList.add("fading");
+  coverEl.classList.remove("show");
+  clearTimeout(heroTimer);
+  // Short debounce: holding a direction key should not thrash the backdrop.
+  heroTimer = setTimeout(async () => {
+    await Promise.race([preload(hero.art.url), delay(600)]);
+    if (hero.key !== heroKey) return;
+    heroEl.innerHTML = heroHtml(hero);
+    heroEl.classList.remove("fading");
+    const back = frontBd === bdA ? bdB : bdA;
+    back.firstElementChild.style.backgroundImage = `url("${hero.art.url}")`;
+    back.classList.toggle("soft", !hero.art.full);
+    back.classList.add("show"); frontBd.classList.remove("show"); frontBd = back;
+    if (!hero.art.full) {
+      coverEl.dataset.shape = hero.art.shape;
+      coverEl.style.backgroundImage = `url("${hero.art.url}")`;
+      requestAnimationFrame(() => coverEl.classList.add("show"));
+    }
+  }, 110);
+}
+
+/* ---------- Actions ---------- */
+const toastEl = document.getElementById("toast"); let toastTimer = 0;
+function toast(html, ms = 2600) { toastEl.innerHTML = html; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms); }
+const HELP = `<span class="key">←↑→↓</span>di chuyển<span class="sep"></span><span class="key">Enter</span>mở<span class="sep"></span><span class="key">Esc</span>về đầu<span class="sep"></span><span class="key">I</span>dữ liệu TvProvider<span class="sep"></span><span class="key">H</span>trợ giúp`;
+function activate() {
+  if (state.top) return toast(state.topCol === 0 ? "Danh sách nguồn vào: HDMI 1 · HDMI 2 · AV (TvInputManager)" : "Mở <code>android.settings.SETTINGS</code>");
+  const item = ROWS[state.row].items[state.col];
+  if (item.kind === "add") return toast("Mở Cửa hàng Play: <code>market://search?q=android tv</code>");
+  if (item.kind === "app") return toast(`Khởi chạy <code>${item.app.package_name}</code> qua LEANBACK_LAUNCHER`);
+  toast(`<code>Intent.parseUri("${item.row.intent_uri}")</code> → ${appByPkg[item.row.package_name].label}`);
+}
+
+/* ---------- Inspector: the raw TvProvider row behind the focused card ---------- */
+const inspectorEl = document.getElementById("inspector");
+function renderInspector() {
+  const cr = TV_PROVIDER;
+  const stats = `<div class="stats"><span>${cr.channels.filter(c => c.type === "TYPE_PREVIEW").length} kênh</span><span>${cr.preview_programs.length} thẻ</span><span>${cr.watch_next_programs.length} Watch Next</span><span>READ_TV_LISTINGS ✓</span></div>`;
+  let title, uri, raw;
+  if (state.top) { title = "Thanh trên cùng"; uri = "—"; raw = { action: state.topCol === 0 ? "TvInputManager.getTvInputList()" : "android.settings.SETTINGS" }; }
+  else {
+    const item = ROWS[state.row].items[state.col];
+    if (item.kind === "app") { title = "Ứng dụng"; uri = "PackageManager.queryIntentActivities(LEANBACK_LAUNCHER)"; raw = { package_name: item.app.package_name, label: item.app.label }; }
+    else if (item.kind === "add") { title = "Ô thêm ứng dụng"; uri = "—"; raw = { intent: "market://search?q=android tv" }; }
+    else {
+      title = item.kind === "watchNext" ? "watch_next_program" : "preview_program";
+      uri = "content://android.media.tv/" + title;
+      raw = Object.fromEntries(Object.entries(item.row).filter(([k]) => k !== "long_description"));
+      if (item.kind === "program") raw.channel = ROWS[state.row].channel.display_name + " #" + item.row.channel_id;
+    }
+  }
+  inspectorEl.innerHTML = `<h2>${title}</h2><p>${uri}</p>${stats}<pre>${JSON.stringify(raw, null, 2).replace(/</g, "&lt;")}</pre><p style="margin-top:16px">Dữ liệu giả lập, đúng cấu trúc cột của TvContract. Ảnh là ảnh minh hoạ do AI tạo. Bản Android đọc thật từ TvProvider.</p>`;
+}
+
+/* ---------- Input ---------- */
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "ArrowLeft") move(0, -1); else if (k === "ArrowRight") move(0, 1);
+  else if (k === "ArrowUp") move(-1, 0); else if (k === "ArrowDown") move(1, 0);
+  else if (k === "Enter" || k === " ") activate();
+  else if (k === "Escape" || k === "Backspace") { if (state.inspector) { state.inspector = false; inspectorEl.classList.remove("show"); } else { state.top = false; state.row = 0; state.col = 0; render(); } }
+  else if (k === "i" || k === "I") { state.inspector = !state.inspector; inspectorEl.classList.toggle("show", state.inspector); if (state.inspector) renderInspector(); }
+  else if (k === "h" || k === "H" || k === "?") toast(HELP, 5000);
+  else return;
+  e.preventDefault();
+});
+rowsEl.addEventListener("mousemove", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const ri = +card.closest(".row").dataset.row, ci = [...card.parentNode.children].indexOf(card);
+  if (state.top || ri !== state.row || ci !== state.col) { state.top = false; state.row = ri; state.col = ci; state.memory[ri] = ci; render(); }
+});
+rowsEl.addEventListener("click", e => { if (e.target.closest(".card")) activate(); });
+
+/* ---------- Canvas scaling + clock ---------- */
+function fit() { document.getElementById("tv").style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080)); }
+addEventListener("resize", fit); fit();
+const DAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+function tick() { const d = new Date(); document.getElementById("clock").innerHTML = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}<small>${DAYS[d.getDay()]}, ${d.getDate()} thg ${d.getMonth() + 1}</small>`; }
+tick(); setInterval(tick, 10000);
+
+render();
+toast(HELP, 5000);
+// Warm the backdrops so the first visit to each card cross-fades without a gap.
+setTimeout(() => ROWS.forEach(r => r.items.forEach(it => preload(heroFor(it, r).art.url))), 800);
+</script>
+</body>
+</html>
