@@ -57,7 +57,7 @@ Minimum is Android 8.0 (API 26), the first version with preview channels. The UI
 
 ### Install with your AI agent
 
-Paste this into Claude Code, Codex, Cursor or any coding agent on a computer that is on the same network as the TV. It does steps 1 and 2 below:
+Paste this into Claude Code, Codex, Cursor or any coding agent on a computer that is on the same network as the TV. It does steps 1 and 2 below, and asks before doing step 3:
 
 ```text
 Install MHome on my Android TV over ADB. Ask me for the TV's IP address if I haven't given it,
@@ -75,12 +75,15 @@ and stop to tell me if `adb` is missing or debugging is not enabled on the TV.
    `adb shell cmd notification allow_listener com.eragear.mhome/com.eragear.mhome.data.youtube.YouTubeSessionService`
 5. Open it with `adb shell am start -n com.eragear.mhome/.HomeActivity` and show me a
    screenshot (`adb exec-out screencap -p > mhome.png`).
-Do not change which app the Home button opens and do not disable any system app. If I ask for
-that later, follow https://github.com/TongDucThanhNam/MHome#3-make-the-home-button-open-mhome,
-tell me the undo commands first, and use the block that matches my TV.
+6. Ask me whether MHome should take over the Home button. Only if I say yes: follow
+   https://github.com/TongDucThanhNam/MHome#3-make-the-home-button-open-mhome, tell me the undo
+   commands for my TV first, then run the block that matches it and check that the Home button
+   opens MHome. Disable nothing beyond the packages listed there.
+Unless I answer yes in step 6, do not change which app the Home button opens and do not disable
+any system app.
 ```
 
-This installs one app and grants it two permissions. Nothing else on the TV changes, and the Home button keeps opening the stock home until you do step 3.
+This installs one app and grants it two permissions. Nothing else on the TV changes until you say yes in step 6: the Home takeover is two commands, each reversible with one.
 
 ### 1. Install
 

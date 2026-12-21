@@ -57,7 +57,7 @@ Tối thiểu là Android 8.0 (API 26), phiên bản đầu tiên có kênh xem 
 
 ### Cài đặt bằng AI agent
 
-Dán đoạn này vào Claude Code, Codex, Cursor hoặc bất kỳ coding agent nào trên máy tính cùng mạng với TV. Nó làm luôn bước 1 và 2 bên dưới:
+Dán đoạn này vào Claude Code, Codex, Cursor hoặc bất kỳ coding agent nào trên máy tính cùng mạng với TV. Nó làm luôn bước 1 và 2 bên dưới, và hỏi trước khi làm bước 3:
 
 ```text
 Cài MHome lên TV Android của tôi qua ADB. Nếu tôi chưa đưa địa chỉ IP của TV thì hỏi tôi; nếu máy
@@ -74,12 +74,15 @@ thiếu `adb` hoặc TV chưa bật debugging thì dừng lại và báo tôi.
    `adb shell cmd notification allow_listener com.eragear.mhome/com.eragear.mhome.data.youtube.YouTubeSessionService`
 5. Mở bằng `adb shell am start -n com.eragear.mhome/.HomeActivity` và gửi tôi ảnh chụp màn hình
    (`adb exec-out screencap -p > mhome.png`).
-Không đổi ứng dụng mà nút Home mở, và không tắt bất kỳ ứng dụng hệ thống nào. Nếu sau đó tôi yêu
-cầu, làm theo https://github.com/TongDucThanhNam/MHome/blob/main/README.vi.md#3-cho-nút-home-mở-mhome,
-đọc cho tôi các lệnh hoàn tác trước, và dùng khối lệnh đúng loại TV của tôi.
+6. Hỏi tôi có muốn MHome giữ nút Home không. Chỉ khi tôi đồng ý: làm theo
+   https://github.com/TongDucThanhNam/MHome/blob/main/README.vi.md#3-cho-nút-home-mở-mhome,
+   đọc cho tôi các lệnh hoàn tác cho TV của tôi trước, rồi chạy khối lệnh đúng loại TV và kiểm
+   tra nút Home đã mở MHome. Không tắt gói nào ngoài những gói được liệt kê ở đó.
+Nếu tôi không đồng ý ở bước 6, không đổi ứng dụng mà nút Home mở và không tắt bất kỳ ứng dụng
+hệ thống nào.
 ```
 
-Đoạn này cài một ứng dụng và cấp cho nó hai quyền. Không có gì khác trên TV thay đổi, và nút Home vẫn mở màn hình gốc cho tới khi bạn làm bước 3.
+Đoạn này cài một ứng dụng và cấp cho nó hai quyền. Không có gì khác trên TV thay đổi cho tới khi bạn đồng ý ở bước 6: việc đổi nút Home gồm hai lệnh, mỗi lệnh có một lệnh hoàn tác.
 
 ### 1. Cài đặt
 
