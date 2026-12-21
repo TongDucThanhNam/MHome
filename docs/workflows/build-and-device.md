@@ -115,6 +115,8 @@ Release builds are signed with the release key from the untracked `keystore.prop
 adb -s <TV_IP>:5555 install -r app/build/outputs/apk/release/app-release.apk
 ```
 
+**Shipping a release:** upload the APK as `MHome-v<versionName>.apk` and list its SHA-256 in the release notes. Both READMEs name the version in three places, so update them together: the `adb install` line, the download link and SHA-256 in the "Install with your AI agent" block, and the version under "Where it runs". That download link must use the tag (`releases/download/<tag>/…`), not `releases/latest/download/…`: GitHub does not serve a pre-release from `latest` (404 on 2026-12-21, while the tagged URL returned the file).
+
 The stock launcher's footprint swings a lot. Compare at the same moment, and measure **release** builds before drawing conclusions: debug builds carry extra Compose overhead.
 
 **Working budget for M1:** a release build browsing all rows with images stays below the stock launcher's main process at the same moment. If it doesn't, fix it before adding features.

@@ -55,6 +55,32 @@ Tối thiểu là Android 8.0 (API 26), phiên bản đầu tiên có kênh xem 
 
 ## Bắt đầu nhanh
 
+### Cài đặt bằng AI agent
+
+Dán đoạn này vào Claude Code, Codex, Cursor hoặc bất kỳ coding agent nào trên máy tính cùng mạng với TV. Nó làm luôn bước 1 và 2 bên dưới:
+
+```text
+Cài MHome lên TV Android của tôi qua ADB. Nếu tôi chưa đưa địa chỉ IP của TV thì hỏi tôi; nếu máy
+thiếu `adb` hoặc TV chưa bật debugging thì dừng lại và báo tôi.
+1. Chạy `adb connect <IP>:5555`, rồi `adb shell getprop ro.build.version.release`, và xác nhận
+   thiết bị trả lời là Android TV hoặc Google TV chạy Android 8.0 trở lên.
+2. Tải https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.0-beta/MHome-v0.1.0-beta.apk
+   và kiểm tra SHA-256 của tệp là
+   f3f7d2d2f63bb05ab4251fd1af7fd7c5fa2f64d79df5c21f83dda27dd4e96e0f. Nếu khác thì dừng lại và báo tôi.
+3. Cài bằng `adb install -r MHome-v0.1.0-beta.apk`. Nếu lỗi INSTALL_FAILED_UPDATE_INCOMPATIBLE
+   thì trên TV đang có bản ký bằng khóa khác: báo tôi trước khi gỡ nó ra.
+4. Cấp những quyền MHome cần cho các hàng nội dung và cho Tiếp tục xem YouTube:
+   `adb shell pm grant com.eragear.mhome android.permission.READ_TV_LISTINGS`
+   `adb shell cmd notification allow_listener com.eragear.mhome/com.eragear.mhome.data.youtube.YouTubeSessionService`
+5. Mở bằng `adb shell am start -n com.eragear.mhome/.HomeActivity` và gửi tôi ảnh chụp màn hình
+   (`adb exec-out screencap -p > mhome.png`).
+Không đổi ứng dụng mà nút Home mở, và không tắt bất kỳ ứng dụng hệ thống nào. Nếu sau đó tôi yêu
+cầu, làm theo https://github.com/TongDucThanhNam/MHome/blob/main/README.vi.md#3-cho-nút-home-mở-mhome,
+đọc cho tôi các lệnh hoàn tác trước, và dùng khối lệnh đúng loại TV của tôi.
+```
+
+Đoạn này cài một ứng dụng và cấp cho nó hai quyền. Không có gì khác trên TV thay đổi, và nút Home vẫn mở màn hình gốc cho tới khi bạn làm bước 3.
+
 ### 1. Cài đặt
 
 Tải APK tại **[GitHub Releases](https://github.com/TongDucThanhNam/MHome/releases)** rồi cài qua ADB, hoặc bằng trình quản lý tệp bất kỳ trên TV:

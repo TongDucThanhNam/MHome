@@ -55,6 +55,33 @@ Minimum is Android 8.0 (API 26), the first version with preview channels. The UI
 
 ## Quick start
 
+### Install with your AI agent
+
+Paste this into Claude Code, Codex, Cursor or any coding agent on a computer that is on the same network as the TV. It does steps 1 and 2 below:
+
+```text
+Install MHome on my Android TV over ADB. Ask me for the TV's IP address if I haven't given it,
+and stop to tell me if `adb` is missing or debugging is not enabled on the TV.
+1. Run `adb connect <IP>:5555`, then `adb shell getprop ro.build.version.release`, and confirm
+   that an Android TV or Google TV with Android 8.0 or later answers.
+2. Download https://github.com/TongDucThanhNam/MHome/releases/download/v0.1.0-beta/MHome-v0.1.0-beta.apk
+   and check that its SHA-256 is
+   f3f7d2d2f63bb05ab4251fd1af7fd7c5fa2f64d79df5c21f83dda27dd4e96e0f. Stop and tell me if it differs.
+3. Install it with `adb install -r MHome-v0.1.0-beta.apk`. If that fails with
+   INSTALL_FAILED_UPDATE_INCOMPATIBLE, a build signed with another key is on the TV:
+   tell me before uninstalling it.
+4. Grant what MHome needs for its rows and for YouTube Continue watching:
+   `adb shell pm grant com.eragear.mhome android.permission.READ_TV_LISTINGS`
+   `adb shell cmd notification allow_listener com.eragear.mhome/com.eragear.mhome.data.youtube.YouTubeSessionService`
+5. Open it with `adb shell am start -n com.eragear.mhome/.HomeActivity` and show me a
+   screenshot (`adb exec-out screencap -p > mhome.png`).
+Do not change which app the Home button opens and do not disable any system app. If I ask for
+that later, follow https://github.com/TongDucThanhNam/MHome#3-make-the-home-button-open-mhome,
+tell me the undo commands first, and use the block that matches my TV.
+```
+
+This installs one app and grants it two permissions. Nothing else on the TV changes, and the Home button keeps opening the stock home until you do step 3.
+
 ### 1. Install
 
 Grab the APK from [GitHub Releases](https://github.com/TongDucThanhNam/MHome/releases) and install it over ADB, or with any TV file manager:
