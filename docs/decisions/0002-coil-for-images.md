@@ -5,7 +5,7 @@
 
 ## Context
 
-Milestone 1 shows the art apps publish in TvProvider (`poster_art_uri`, `thumbnail_uri`): on the dev TV, `https` URLs from YouTube and a movie app. Images are the largest RAM cost on a home screen, and the target TVs have about 2 GB (`docs/workflows/build-and-device.md`, "Memory").
+Milestone 1 shows the art apps publish in TvProvider (`poster_art_uri`, `thumbnail_uri`): on the dev TV, `https` URLs from YouTube and one other app. Images are the largest RAM cost on a home screen, and the target TVs have about 2 GB (`docs/workflows/build-and-device.md`, "Memory").
 
 Options:
 

@@ -74,17 +74,17 @@ class HeroTest {
     fun `a continue watching card heads the header with its episode and time left`() {
         val p = WatchNextProgram(
             id = 4,
-            packageName = "films",
+            packageName = "shows",
             title = "Dược Sư Tự Sự",
             episodeTitle = "Tập 11",
             positionMs = 19 * 60_000L,
             durationMs = 44 * 60_000L,
             art = Artwork(posterUri = "https://x/p.jpg", posterAspectRatio = 5),
         )
-        val model = Hero.watchNext(p, "FilmZone")
+        val model = Hero.watchNext(p, "Studio")
         assertEquals("wn:4", model.key)
         assertEquals(listOf("Tập 11", "Còn 25 phút"), model.meta)
-        assertEquals("Xem tiếp trên FilmZone", model.cta)
+        assertEquals("Xem tiếp trên Studio", model.cta)
         assertEquals(Backdrop.Soft("https://x/p.jpg", CardShape.Poster), model.backdrop)
     }
 }

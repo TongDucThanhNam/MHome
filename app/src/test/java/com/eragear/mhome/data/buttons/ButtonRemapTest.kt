@@ -19,8 +19,8 @@ class ButtonRemapTest {
 
     @Test
     fun `upsert, remove and encode-decode round trip cleanly`() {
-        val a = ButtonRemapRules.upsert(emptyList(), ButtonRemapRules.KeyNetflix, "Nút Netflix", "com.example.filmzone")
-        val b = ButtonRemapRules.upsert(a, ButtonRemapRules.KeyPrimeVideo, "Nút Prime Video", "com.example.filmzone")
+        val a = ButtonRemapRules.upsert(emptyList(), ButtonRemapRules.KeyNetflix, "Nút Netflix", "com.example.app")
+        val b = ButtonRemapRules.upsert(a, ButtonRemapRules.KeyPrimeVideo, "Nút Prime Video", "com.example.app")
         assertEquals(2, b.size)
 
         val encoded = ButtonRemapRules.encode(b)
@@ -35,7 +35,7 @@ class ButtonRemapTest {
 
     @Test
     fun `upsert ignores protected keys`() {
-        val result = ButtonRemapRules.upsert(emptyList(), 4, "Back", "com.example.filmzone")
+        val result = ButtonRemapRules.upsert(emptyList(), 4, "Back", "com.example.app")
         assertTrue(result.isEmpty())
     }
 }

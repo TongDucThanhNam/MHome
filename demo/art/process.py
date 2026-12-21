@@ -23,10 +23,6 @@ for f in sorted(os.listdir(raw)):
         save(im, name, (1920, 1080))
         if name != "ambient-wide":
             save(im, name + ".sm", (640, 360))
-    elif name.endswith("-poster"):
-        # 3:4 -> 2:3: drop the bottom strip, centre horizontally.
-        ch = H - m; cw = round(ch * 2 / 3); x0 = (W - cw) // 2
-        save(im.crop((x0, 0, x0 + cw, ch)), name, (400, 600))
     elif name.endswith("-square"):
         ch = H - m; x0 = (W - ch) // 2
         save(im.crop((x0, 0, x0 + ch, ch)), name, (480, 480))

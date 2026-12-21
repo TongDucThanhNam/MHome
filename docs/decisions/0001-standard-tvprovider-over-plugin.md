@@ -20,7 +20,7 @@ The owner's reasoning: use the shared standard, the one Google TV deliberately s
 
 ## Evidence it works
 
-On a Xiaomi Google TV (Android 14), a non-system app holding `READ_TV_LISTINGS` read 4 preview channels, 27 programs and 1 Watch Next row published by YouTube and a movie app on the device. Details are in `docs/platform/tvprovider.md`.
+On a Xiaomi Google TV (Android 14), a non-system app holding `READ_TV_LISTINGS` read 4 preview channels, 27 programs and 1 Watch Next row published by YouTube and one other app on the device. Details are in `docs/platform/tvprovider.md`.
 
 ## Consequences
 
