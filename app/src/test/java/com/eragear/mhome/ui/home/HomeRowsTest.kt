@@ -16,16 +16,21 @@ class HomeRowsTest {
             listOf(PreviewProgram(id * 100, pkg, id, "Program $id")),
         )
 
-    private val films = channel(7, "films", "Phim mới cập nhật")
+    private val shows = channel(7, "shows", "Chương trình nổi bật")
     private val picks = channel(3, "tube", "Đề xuất cho bạn")
     private val music = channel(5, "tube", "Âm nhạc")
-    private val watching = listOf(WatchNextProgram(1, "films", "Đang xem"))
+    private val watching = listOf(WatchNextProgram(1, "shows", "Đang xem"))
 
-    private fun content(order: List<String> = emptyList(), hidden: Set<String> = emptySet()) = HomeContent(
+    private fun content(
+        order: List<String> = emptyList(),
+        hidden: Set<String> = emptySet(),
+        channelRows: List<ChannelRow> = listOf(picks, music, shows),
+        continueWatching: List<WatchNextProgram> = watching,
+    ) = HomeContent(
         listingsGranted = true,
         apps = emptyList(),
-        continueWatching = watching,
-        channelRows = listOf(picks, music, films),
+        continueWatching = continueWatching,
+        channelRows = channelRows,
         inputs = emptyList(),
         tvProviderError = null,
         rowOrder = order,
@@ -37,7 +42,7 @@ class HomeRowsTest {
     @Test
     fun `default order is first channel, apps, continue watching, other channels, then the footer`() {
         assertEquals(
-            listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:tube/name:Âm nhạc", "ch:films/name:Phim mới cập nhật", "footer"),
+            listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:tube/name:Âm nhạc", "ch:shows/name:Chương trình nổi bật", "footer"),
             content().keys,
         )
         assertEquals(RowKind.Immersive, content().rows.first().kind)
@@ -45,9 +50,9 @@ class HomeRowsTest {
 
     @Test
     fun `a saved order moves a row to the top, where it becomes the immersive row`() {
-        val films = "ch:films/name:Phim mới cập nhật"
-        val c = content(order = listOf(films, "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc"))
-        assertEquals(listOf(films, "apps", "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc", "footer"), c.keys)
+        val shows = "ch:shows/name:Chương trình nổi bật"
+        val c = content(order = listOf(shows, "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc"))
+        assertEquals(listOf(shows, "apps", "ch:tube/name:Đề xuất cho bạn", "continue", "ch:tube/name:Âm nhạc", "footer"), c.keys)
         assertEquals(RowKind.Immersive, c.rows.first().kind)
         assertEquals(RowKind.Cards, c.rows[2].kind)
         // The hero carousel follows the row order too.
@@ -58,15 +63,29 @@ class HomeRowsTest {
     fun `hidden rows leave the screen and the carousel but stay in the customize list`() {
         val music = "ch:tube/name:Âm nhạc"
         val c = content(hidden = setOf(music))
-        assertEquals(listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:films/name:Phim mới cập nhật", "footer"), c.keys)
+        assertEquals(listOf("ch:tube/name:Đề xuất cho bạn", "apps", "continue", "ch:shows/name:Chương trình nổi bật", "footer"), c.keys)
         assertEquals(listOf("p:300", "p:700"), c.slides.map { it.item.key })
         assertEquals(4, c.contentRows.size)
     }
 
     @Test
+    fun `with no channel rows the hero features continue watching instead of the welcome slide`() {
+        val c = content(channelRows = emptyList())
+        assertEquals(listOf("continue", "apps", "footer"), c.keys)
+        assertEquals(listOf("wn:1"), c.slides.map { it.item.key })
+    }
+
+    @Test
+    fun `with nothing to watch and no channels the hero falls back to the welcome slide`() {
+        val c = content(channelRows = emptyList(), continueWatching = emptyList())
+        assertEquals(listOf("apps"), c.keys)
+        assertEquals(listOf("add"), c.slides.map { it.item.key })
+    }
+
+    @Test
     fun `hiding the first row promotes the next visible one`() {
         val c = content(hidden = setOf("ch:tube/name:Đề xuất cho bạn"))
-        assertEquals(listOf("continue", "apps", "ch:tube/name:Âm nhạc", "ch:films/name:Phim mới cập nhật", "footer"), c.keys)
+        assertEquals(listOf("continue", "apps", "ch:tube/name:Âm nhạc", "ch:shows/name:Chương trình nổi bật", "footer"), c.keys)
         assertEquals(RowKind.Immersive, c.rows.first().kind)
     }
 

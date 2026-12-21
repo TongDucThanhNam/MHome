@@ -9,7 +9,7 @@ This file is a map. Keep it short and open the docs below only when your task ne
 ## Non-negotiables
 
 1. **Standard APIs only.** Content comes from TvProvider (`TvContract` channels, preview programs, watch next) and PackageManager. No private plugin protocol, no per-app SDK, no scraping. See ADR 0001.
-2. **No ads, sponsored rows, tracking or analytics.** The only network traffic is loading image URIs that installed apps published themselves.
+2. **No ads, sponsored rows, tracking or analytics.** The only network traffic is loading image URIs that installed apps published themselves, plus one anonymous search request to YouTube per locally captured video when YouTube Continue watching is on (ADR 0004).
 3. **Never bundle content sources.** MHome shows what installed apps publish; it never fetches catalogs itself. Catalog or streaming features belong in separate, dedicated apps.
 4. **Light on RAM.** Target TVs have about 2 GB. Measure PSS against the stock launcher before merging anything heavy (`docs/workflows/build-and-device.md`, section "Memory").
 5. **Reversible home takeover.** Every step that changes the default home has a documented undo. Never disable system packages silently (`docs/platform/home-takeover.md`).
@@ -49,6 +49,7 @@ To open the HTML prototype, load `demo/index.html` in any browser. Arrow keys mo
 | `app/src/test/...` | JVM tests: `TvRowsTest`, `TvArtTest`, `SavedOrderTest`, `IconFitTest`, `HeroTest`, `HomeRowsTest` |
 | `demo/index.html` | Self-contained HTML prototype of the earlier look; its `channelRows()` still mirrors `TvRows.kt` |
 | `demo/art/` | AI-generated stand-in images for the demo; provenance and prompts in its README |
+| `docs/assets/` | README screenshot and benchmark charts; how they were made in its README |
 | `docs/` | Everything below, organized by topic |
 
 ## Docs index (open only what the task needs)

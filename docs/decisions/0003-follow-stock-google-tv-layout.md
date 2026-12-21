@@ -1,6 +1,6 @@
 # ADR 0003: Follow the stock Google TV home layout, with our own identity
 
-> **Status:** Accepted, 2026-12-13. Changes non-negotiable 6 in `AGENTS.md`.
+> **Status:** Accepted, 2026-12-13. Changes non-negotiable 6 in `AGENTS.md`. Amended 2026-12-21: the nav avatar slot is left out.
 > **Read when:** you change how the home looks, add a bundled asset or font, or prepare a public release (name, store listing, screenshots).
 
 ## Context
@@ -19,7 +19,9 @@ Option 2.
 
 **What we follow:** layout measurements, color values, type sizes, the three header states (hero carousel, immersive first row, focused row near the top), the round app icons with "Sắp xếp lại" and "Thêm ứng dụng" tiles, the hold-OK app menu and the move flow. Values are in `docs/design/design-language.md`.
 
-**What we never copy:** Google logos, product names ("Google TV" anywhere in the UI), icons or images taken from Google apps, sounds. The avatar slot shows our brand mark, the clock line reads "MHome", and icons are drawn in `HomeIcons.kt`.
+**What we never copy:** Google logos, product names ("Google TV" anywhere in the UI), icons or images taken from Google apps, sounds. The clock line reads "MHome" and icons are drawn in `HomeIcons.kt`.
+
+**Amended 2026-12-21, avatar slot:** the stock home shows an avatar in front of the first nav pill. MHome first filled it with its own brand mark, then dropped it at the owner's request: the disc was decorative and could not be focused, so it was a control that did nothing (a third-party launcher has no account to switch). The first pill now starts at the left margin, in line with the row titles. The brand mark remains only as the fallback where an app publishes no icon (`AppIcon`, the hero's provider line).
 
 **Font:** Google Sans is published in `google/fonts` under SIL OFL 1.1 with no Reserved Font Name. We bundle static Regular, Medium and Bold instances subset to Latin and Vietnamese (about 128 KB each, `res/font/`), with the license in `assets/licenses/GoogleSans-OFL.txt`. The OFL forbids selling the font alone and using the font name to promote the app; neither applies to bundling.
 

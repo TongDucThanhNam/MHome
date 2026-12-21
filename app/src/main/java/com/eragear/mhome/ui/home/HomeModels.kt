@@ -191,7 +191,8 @@ data class HomeContent(
     /**
      * The hero carousel: one program per visible channel row in row order (the first with wide
      * art, else the first), at most [MaxSlides]. Setup problems take the hero over because
-     * nothing else can show.
+     * nothing else can show. With no channel rows at all, Continue watching (which carries the
+     * local YouTube capture) features instead of the welcome slide.
      */
     val slides: List<HeroSlide> = when {
         !listingsGranted -> listOf(HeroSlide(HomeItem.GrantPermission, Hero.grantPermission()))
@@ -203,7 +204,14 @@ data class HomeContent(
                 pick?.let { HeroSlide(HomeItem.Program(it, row.channel), Hero.program(it, label(it.packageName))) }
             }
             .take(MaxSlides)
-            .ifEmpty { listOf(HeroSlide(HomeItem.AddApp, Hero.welcome())) }
+            .ifEmpty {
+                val continueItems = rows.firstOrNull { it.key == ContinueKey }
+                    ?.items?.filterIsInstance<HomeItem.Continue>().orEmpty()
+                val pick = continueItems.firstOrNull { TvArt.backdrop(it.program.art) is Backdrop.Full }
+                    ?: continueItems.firstOrNull()
+                if (pick == null) listOf(HeroSlide(HomeItem.AddApp, Hero.welcome()))
+                else listOf(HeroSlide(pick, Hero.watchNext(pick.program, label(pick.program.packageName))))
+            }
     }
 
     /** The row holding [item], or null. */

@@ -10,7 +10,7 @@
 |-----------|--------|
 | M0: Probe and foundations | ✅ Done 2026-12-13 |
 | M1: Real home UI | ✅ Done 2026-12-13, reworked to the stock Google TV layout (ADR 0003) |
-| M2: Home takeover on the dev TV | Planned |
+| M2: Home takeover on the dev TV | ✅ Done 2026-12-13 via Option B, verified across a reboot (`docs/platform/home-takeover.md`) |
 | M3: Daily-driver polish | Planned |
 | M4: Release decision | Planned |
 
@@ -41,10 +41,10 @@ The first pass matched `demo/index.html` and was checked on the dev TV (table be
 | Item | Seen on the dev TV |
 |------|--------------------|
 | 1 Top bar | ✅ Clock; Settings opens system settings and Back returns with focus kept; the input picker lists HDMI 1–3 and AV and switches input |
-| 2 Hero | ✅ Full 16:9 backdrop for YouTube; blurred field plus poster cover for the movie app |
-| 3 Rows | ✅ Real banners, Continue watching with progress, YouTube and movie-app rows |
+| 2 Hero | ✅ Full 16:9 backdrop for YouTube; blurred field plus poster cover for portrait art |
+| 3 Rows | ✅ Real banners, Continue watching with progress, YouTube rows |
 | 4 Focus | ✅ Cards pin left, rows remember their column, Left/Right stop at row ends, Up/Down reach the top bar and come back, Back returns to the first card |
-| 5 Launch | ✅ App, movie, Continue watching and YouTube video cards open the right content (`docs/platform/tvprovider.md`) |
+| 5 Launch | ✅ App, Continue watching, YouTube video and deep-link program cards open the right content (`docs/platform/tvprovider.md`) |
 | 6 Images | ✅ Coil 2.7, ADR 0002 |
 | 7 States | Skeleton ✅, permission prompt ✅. Still to see: the grant card after a denial, and the error card |
 | 8 PSS | ✅ 63–73 MB vs launcherx 110 MB + 26 MB (`docs/workflows/build-and-device.md`) |
@@ -68,7 +68,7 @@ Not repeated in the rework: opening a Continue watching card (same launch path a
 
 ### M1 follow-up: backdrop, smoothness, row management, icons
 
-The owner found the backdrop out of place next to the stock home, the motion not smooth, and asked to move and hide rows (for example, move the movie app's "Phim mới cập nhật" up and hide YouTube Music). Also asked: square app icons drawn whole inside their circle, and icon-only action buttons. Built 2026-12-13:
+The owner found the backdrop out of place next to the stock home, the motion not smooth, and asked to move and hide rows (for example, move one app's row up and hide YouTube Music). Also asked: square app icons drawn whole inside their circle, and icon-only action buttons. Built 2026-12-13:
 
 | Item | Where seen |
 |------|------------|
@@ -80,11 +80,13 @@ The owner found the backdrop out of place next to the stock home, the motion not
 | Hold OK on a card → row menu → Ẩn danh sách này; "Tùy chỉnh danh sách" button → panel → show it again | Emulator ✅ |
 | Row menu → Di chuyển danh sách → Up/Down → OK; order kept after a restart | Unit tests ✅ (`HomeRowsTest`). Device: to check |
 | First launch lands on the hero button, not on Search | Emulator ✅ (3 cold starts) |
-| Square legacy icons fill their circle; "Sắp xếp lại" and "Thêm ứng dụng" show an icon only, with the name below | Dev TV ✅ (YouTube, Live TV); emulator ✅ (the movie app) |
+| Square legacy icons fill their circle; "Sắp xếp lại" and "Thêm ứng dụng" show an icon only, with the name below | Dev TV ✅ (YouTube, Live TV); emulator ✅ (a third app) |
 
-## M2: Home takeover on the dev TV
+## M2: Home takeover on the dev TV ✅
 
 **Done when:** the Home button opens MHome after a reboot, and the steps plus the undo are verified in `docs/platform/home-takeover.md`.
+
+**Status 2026-12-13:** option A failed and option B worked, including a reboot. The user-facing instructions are in the READMEs. On 2026-12-21 the Android TV variant of option B was also verified on the emulator (API 36).
 
 1. Try role assignment (option A). Record whether it works and whether it survives a reboot.
 2. If A fails, try disabling launcherx and setupwraith (option B). Run through the whole checklist in that doc.

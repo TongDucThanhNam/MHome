@@ -33,6 +33,16 @@ Versions live in `gradle/libs.versions.toml`.
 
 - Put `export MSYS_NO_PATHCONV=1` before `adb shell` commands that contain absolute device paths. Otherwise Git Bash rewrites `/data/...` into a Windows path.
 - If `GRADLE_USER_HOME` points to a shared cache on this machine, leave it alone; this repo and other Android projects on this machine share it.
+- A TV AVD created from the CLI (`avdmanager create avd -d tv_1080p`) ships with `hw.gpu.enabled=no` and `hw.keyboard=no`; both must be flipped in `config.ini` before use. Without the GPU the guest renders in software and the UI looks frozen; without the keyboard the emulator silently drops host arrow keys, so D-pad navigation appears dead while `adb shell input keyevent` still works. This API 36 image rejects `angle_indirect` and auto-resolves to host GL/Vulkan. Verified 2026-12-21, emulator 37.3.10, API 36 TV image.
+
+## Screenshots on an emulator
+
+The README images were taken this way (2026-12-21, API 36 TV image):
+
+- `adb exec-out screencap -p > shot.png` captures the guest display at native 1920×1080. If the capture is tiny (~10 KB) and black, the display dozed: send a key first (`input keyevent KEYCODE_WAKEUP`) and consider `settings put system screen_off_timeout 600000`.
+- The README screenshot shows the **local YouTube Continue watching** feature: enable the capture (`cmd notification allow_listener ...YouTubeSessionService`, restart MHome, look for `ytListener=true` in the `MHome` log), play a video in the official YouTube app for a minute, return home, and the hero + Continue watching card appear from real data (`ytSaved=1`).
+- YouTube for Android TV (8.03.302, Play Store, signed in) publishes **nothing** to TvProvider on the emulator, and waiting does not help: it only schedules its publisher on devices with the Google TV feature `com.google.android.feature.AMATI_EXPERIENCE`, which the emulator lacks (`docs/platform/tvprovider.md`, "Why the emulator has no YouTube channels"). On the dev TV it publishes preview channels but no Watch Next.
+- Force-stop MHome before relaunching when you need a fresh read: the ViewModel re-queries in `onResume`, but a warm process can show stale logs under `adb logcat -s MHome`.
 
 ## Probing TvProvider
 
@@ -98,7 +108,7 @@ Snapshots on the dev TV (about 1.8 GB usable RAM):
 
 The M1 release build is within the budget below. While MHome is not the default home, launcherx keeps running in the background, so the real saving only arrives with the home takeover (Milestone 2).
 
-Release builds are signed with the debug key (`app/build.gradle.kts`) so they install over a debug build for measuring. That is for local measurement only; Milestone 4 picks real signing.
+Release builds are signed with the release key from the untracked `keystore.properties` (`mhome-release.jks`; see `.gitignore`), so they do not install over a debug build: uninstall first (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` otherwise). Verified 2026-12-21 on the emulator.
 
 ```bash
 ./gradlew :app:assembleRelease

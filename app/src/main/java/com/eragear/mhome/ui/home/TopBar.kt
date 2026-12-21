@@ -47,8 +47,9 @@ import java.util.Calendar
 enum class HomeTab { Home, Apps }
 
 /**
- * The navigation bar: brand mark, a pill with search and the two tabs, a pill with inputs and
- * settings, and the clock. Tabs switch as soon as they are focused.
+ * The navigation bar: a pill with search and the two tabs, a pill with inputs and settings, and
+ * the clock. Tabs switch as soon as they are focused. Stock home puts an avatar in front of the
+ * first pill; MHome leaves that slot out, because it would be a control that does nothing (ADR 0003).
  */
 @Composable
 fun TopNav(
@@ -66,8 +67,6 @@ fun TopNav(
             Modifier.padding(start = HomeLayout.Margin).align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BrandMark(Modifier.size(HomeLayout.Avatar))
-            Spacer(Modifier.width(15.dp))
             NavPill {
                 NavIconButton(HomeIcons.Search, "Tìm kiếm", onSearch)
                 NavTab("Màn hình chính", tab == HomeTab.Home, homeTab) { onTab(HomeTab.Home) }

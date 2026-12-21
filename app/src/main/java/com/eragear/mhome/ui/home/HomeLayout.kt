@@ -15,7 +15,6 @@ object HomeLayout {
     // Top navigation
     val NavTop = 32.dp
     val NavHeight = 43.dp
-    val Avatar = 38.dp
     val NavButton = 35.dp
     val ClockEnd = 59.dp
 

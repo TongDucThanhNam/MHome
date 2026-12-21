@@ -2,7 +2,7 @@
 
 > **Read when:** you work on becoming the default home, the Home button, onboarding instructions, or recovery from a broken home screen.
 > **Skip if:** you are building UI. MHome also opens from the stock launcher's app list.
-> **Verified:** 2026-12-13 on a Xiaomi MiTV-MZTU0 (Google TV, Android 14). Option A failed; Option B verified including reboot survival.
+> **Verified:** 2026-12-13 on a Xiaomi MiTV-MZTU0 (Google TV, Android 14). Option A failed; Option B verified including reboot survival. The Android TV variant of Option B verified 2026-12-21 on the emulator (API 36).
 
 ## TL;DR
 
@@ -57,6 +57,16 @@ Observed on Xiaomi MiTV-MZTU0 (Android 14, 2026-12-13) after disabling both pack
 - **Side effect #2 (OEM remote app hotkeys):** on Xiaomi Google TV, `mitv.service` delegates physical remote app buttons (Netflix `#193`, Prime Video `#194`, YouTube, etc.) to `launcherx` (`startActivityLauncherX`). With `launcherx` disabled, those buttons stop working unless intercepted by `RemoteButtonService` (`Gán nút điều khiển` in MHome).
 - **Reboot survival (verified 2026-12-13):** after db reboot, Wi-Fi stayed connected, the TV booted straight into com.eragear.mhome/.HomeActivity (59.8 MB PSS), launcherx and :coreservices stayed absent, and both YouTubeSessionService (ytListener=true) and RemoteButtonService auto-rebound.
 - **Still unverified:** Voice search/Assistant from the physical remote, and behavior after an OTA or launcherx update.
+
+**On Android TV (verified 2026-12-21 on the Android TV emulator, API 36):** the stock launcher is `com.google.android.tvlauncher` (HOME priority 2) and there is no second package to disable:
+
+```bash
+adb -s <TV_IP>:5555 shell pm disable-user --user 0 com.google.android.tvlauncher
+# Undo:
+adb -s <TV_IP>:5555 shell pm enable com.google.android.tvlauncher
+```
+
+After it, `KEYCODE_HOME` opened `com.eragear.mhome/.HomeActivity`, and `cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME` listed only MHome (priority 0) and `FallbackHome`. The undo was not exercised there; run it once before relying on it.
 
 ### C. Accessibility service that catches Home (last resort)
 

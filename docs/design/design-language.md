@@ -53,7 +53,7 @@ Google Sans (bundled, OFL; ADR 0003), set as the default text style in `HomeThem
 | Element | Value |
 |---------|-------|
 | Left margin (rows, hero, nav) | 58 |
-| Nav bar top / height | 32 / 43; avatar 38, icon buttons 35; clock 59 from the right |
+| Nav bar top / height | 32 / 43; icon buttons 35; clock 59 from the right. No avatar slot: the first pill starts at the left margin (ADR 0003) |
 | Hero block bottom edge | 430 (268 while the nav has focus); text up to 430 wide; CTA 44 tall, its pill starts 10 left of the margin |
 | Immersive block bottom edge | 298; text up to 470 wide |
 | Art box (top-right) | 690 × 388; fades into `Background` to the left (opaque at 0, 75% at 20%, gone at 48% of the width) and at the bottom (from 45% of the height, opaque at 100%); 55% dimmed at the top, fading over 96, under the clock |

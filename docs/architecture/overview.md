@@ -68,7 +68,7 @@ data class HomeContent(
 ) {
     val contentRows: List<HomeRow>       // channel rows and Continue watching in the user's order, hidden ones included
     val rows: List<HomeRow>              // first visible content row (immersive), apps, the other visible ones, footer
-    val slides: List<HeroSlide>          // hero carousel, or one setup slide (permission, error, welcome)
+    val slides: List<HeroSlide>          // hero carousel; otherwise one slide: permission, error, continue watching, welcome
     fun hero(item: HomeItem): HeroModel? // immersive header for a program card
     fun caption(item: HomeItem): Caption?
 }
