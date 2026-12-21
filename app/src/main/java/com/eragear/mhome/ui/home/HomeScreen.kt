@@ -555,6 +555,8 @@ fun HomeScreen(viewModel: HomeViewModel, actions: HomeActions) {
                 rows = content.contentRows,
                 hidden = content.hiddenRows,
                 onToggle = { row -> actions.setRowHidden(row.key, hidden = row.key !in content.hiddenRows) },
+                onMove = { row, delta -> actions.moveRow(row.key, delta) },
+                canMove = content::canMoveRow,
                 onDismiss = { showCustomize = false },
             )
         }

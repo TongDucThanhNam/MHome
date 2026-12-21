@@ -30,6 +30,7 @@ object HomeIcons {
     /** Two opposed arrows: "rearrange". */
     val Reorder = stroke("Reorder", "M4 8h14M14 4l4 4-4 4", "M20 16H6M10 12l-4 4 4 4")
     val ChevronUp = stroke("ChevronUp", "M6 15l6-6 6 6")
+    val ChevronDown = stroke("ChevronDown", "M6 9l6 6 6-6")
     val ChevronLeft = stroke("ChevronLeft", "M15 6l-6 6 6 6")
     val ChevronRight = stroke("ChevronRight", "M9 6l6 6-6 6")
     val Check = stroke("Check", "M5 12.5l4.5 4.5L19 7.5")

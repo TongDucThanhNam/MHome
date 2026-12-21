@@ -96,6 +96,29 @@ class HomeRowsTest {
     }
 
     @Test
+    fun `the customize panel only offers moves that swap two visible rows`() {
+        val picks = "ch:tube/name:Đề xuất cho bạn"
+        val shows = "ch:shows/name:Chương trình nổi bật"
+        val c = content()
+        assertEquals(false to true, c.canMoveRow(picks, -1) to c.canMoveRow(picks, 1))
+        assertEquals(true to true, c.canMoveRow("continue", -1) to c.canMoveRow("continue", 1))
+        assertEquals(true to false, c.canMoveRow(shows, -1) to c.canMoveRow(shows, 1))
+    }
+
+    @Test
+    fun `a hidden row cannot move, nor can a row towards hidden neighbours only`() {
+        val picks = "ch:tube/name:Đề xuất cho bạn"
+        val music = "ch:tube/name:Âm nhạc"
+        val shows = "ch:shows/name:Chương trình nổi bật"
+        val firstHidden = content(hidden = setOf(picks))
+        assertEquals(false to false, firstHidden.canMoveRow(picks, -1) to firstHidden.canMoveRow(picks, 1))
+        assertEquals(false to true, firstHidden.canMoveRow("continue", -1) to firstHidden.canMoveRow("continue", 1))
+        val oneLeft = content(hidden = setOf(picks, music, shows))
+        assertEquals(false to false, oneLeft.canMoveRow("continue", -1) to oneLeft.canMoveRow("continue", 1))
+        assertEquals(false, oneLeft.canMoveRow("nope", 1))
+    }
+
+    @Test
     fun `row keys prefer the app's own channel id and keep same-named channels apart`() {
         assertEquals("ch:tube/id:music-1", channel(9, "tube", "Âm nhạc", internalId = "music-1").channel.rowKey())
         assertEquals("ch:tube/name:Âm nhạc", channel(9, "tube", "Âm nhạc", internalId = " ").channel.rowKey())

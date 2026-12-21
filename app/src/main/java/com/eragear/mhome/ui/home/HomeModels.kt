@@ -169,6 +169,18 @@ data class HomeContent(
     }
 
     /**
+     * Whether the customize panel's arrows can move the row [key] by [delta] places: only visible
+     * rows have a place to swap, which is also what `HomeViewModel.moveRow` works with.
+     */
+    fun canMoveRow(key: String, delta: Int): Boolean {
+        if (key in hiddenRows) return false
+        val index = contentRows.indexOfFirst { it.key == key }
+        if (index < 0) return false
+        val others = if (delta < 0) contentRows.take(index) else contentRows.drop(index + 1)
+        return others.any { it.key !in hiddenRows }
+    }
+
+    /**
      * What the screen shows: the first visible content row (immersive), your apps, the other
      * visible content rows, then the customize button. Empty rows never render.
      */
