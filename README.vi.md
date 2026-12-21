@@ -93,6 +93,20 @@ adb connect <TV_IP>:5555
 adb install -r MHome-v0.1.1-beta.apk
 ```
 
+#### Hoặc cài ngay trên TV bằng Downloader
+
+Không cần máy tính: ứng dụng [Downloader](https://www.aftvnews.com/downloader/) trên TV tự tải APK về.
+
+1. Cài **Downloader** từ kho ứng dụng của TV, rồi cho phép *Cài đặt → Ứng dụng → Quyền và hạn chế (hoặc Ứng dụng) → Downloader → Cài ứng dụng không xác định*.
+2. Trong Downloader, nhập URL này — nó luôn trỏ tới APK của bản phát hành mới nhất:
+
+   ```
+   github.com/TongDucThanhNam/MHome/releases/latest/download/MHome-latest.apk
+   ```
+
+   Muốn gõ ngắn hơn thì tạo mã số cho URL đó tại [go.aftvnews.com](https://go.aftvnews.com/) (miễn phí, không cần tài khoản; URL bạn gửi sẽ bị hiển thị công khai) rồi nhập mã số vào.
+3. Downloader tải xong sẽ hỏi cài đặt — xác nhận là MHome lên TV. Sau đó cấp quyền theo bước 2 bên dưới.
+
 ### 2. Cấp quyền
 
 MHome xin quyền `READ_TV_LISTINGS` khi mở lần đầu; đó là quyền duy nhất cần cho kênh và Tiếp tục xem. Các tính năng tùy chọn bật bằng ADB, hoặc từ Cài đặt của TV:

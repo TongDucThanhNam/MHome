@@ -94,6 +94,20 @@ adb connect <TV_IP>:5555
 adb install -r MHome-v0.1.1-beta.apk
 ```
 
+#### Or install straight on the TV with Downloader
+
+No computer needed: the [Downloader](https://www.aftvnews.com/downloader/) TV app fetches the APK itself.
+
+1. Install **Downloader** from the TV's app store, then allow *Settings → Apps → Security & Restrictions (or Apps) → Downloader → Install unknown apps*.
+2. In Downloader, enter this URL — it always serves the newest release's APK:
+
+   ```
+   github.com/TongDucThanhNam/MHome/releases/latest/download/MHome-latest.apk
+   ```
+
+   For a shorter entry, make a numeric code for that URL at [go.aftvnews.com](https://go.aftvnews.com/) (free, no account; the URL you submit is publicly viewable) and type the code instead.
+3. Downloader downloads it and offers the install — confirm and MHome lands on the TV. Grant the permissions from step 2 below afterwards.
+
 ### 2. Grant permissions
 
 MHome asks for `READ_TV_LISTINGS` the first time it opens; that is the only permission channels and Continue watching need. The optional features are switched on with ADB, or from the TV's settings:
