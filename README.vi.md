@@ -157,7 +157,7 @@ adb shell pm enable com.google.android.tvlauncher
 | Xem tiếp YouTube cục bộ | Hàng "Tiếp tục xem" | Cần cấp quyền notification listener; mở lại trong app YouTube chính thức, giữ nguyên Premium |
 | Lịch sử và Kênh đã đăng ký YouTube | Hàng "Tiếp tục xem" | Mỗi thứ một cú bấm, cho video bắt đầu trên điện thoại hoặc máy tính |
 | Sắp xếp lại app | Giữ OK trên một app → *Di chuyển*, hoặc ô "Sắp xếp lại" | Thứ tự giữ nguyên sau khi khởi động lại |
-| Sắp xếp và ẩn hàng | Giữ OK trên một thẻ, hoặc "Tùy chỉnh danh sách" ở cuối | Hàng đã ẩn vẫn có trong bảng điều chỉnh |
+| Sắp xếp và ẩn hàng | Giữ OK trên một thẻ, hoặc "Tùy chỉnh danh sách" ở cuối — bảng liệt kê mọi hàng kèm nút ▲▼ để đổi chỗ, OK để ẩn hoặc hiện | Hàng đã ẩn vẫn có trong bảng; mỗi thay đổi được lưu ngay |
 | Gán nút điều khiển | "Gán nút điều khiển" ở cuối | Học phím trực tiếp từ remote; mở bất kỳ app nào từ mọi nơi |
 | Nguồn vào HDMI và AV | "Nguồn vào" trên thanh trên cùng | Chuyển sang nguồn vào qua HDMI/AV |
 | Tìm kiếm và cài đặt | Thanh trên cùng | Lớp tìm kiếm của hệ thống và Cài đặt TV |

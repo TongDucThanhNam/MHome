@@ -121,7 +121,7 @@ Read from the APK's DEX (`dexdump` on the Play Store `base.apk`) and checked on 
 - **On the emulator:** `pm list features` has no `AMATI_EXPERIENCE`; `INITIALIZE_PROGRAMS` delivered explicitly did reach the receiver (`dumpsys activity broadcasts history`), and `dumpsys jobscheduler` held no `RecommendationService` job afterwards. The package's two WorkManager jobs (periodic, about 24 h, under `androidx.work.systemjobscheduler`) are unrelated: forcing one changed nothing.
 - **Not fixable there:** the Play Store image is a `user` build (`adb root` refused), and the SDK ships only Android TV images, no Google TV one. So on an emulator the local capture (ADR 0004) is the only YouTube row MHome can show; use a real Google TV to see YouTube's rows.
 
-Unverified: that the dev TV declares the feature, and how 8.x behaves there (the dev TV ran 5.30.340 on 2026-12-13).
+The dev TV (MiTV-MZTU0) does declare `AMATI_EXPERIENCE` (checked 2026-12-21) and still runs 5.30.340, which publishes its three channels there. Unverified: how 8.x behaves on a real Google TV.
 
 ## What a non-system launcher cannot do
 

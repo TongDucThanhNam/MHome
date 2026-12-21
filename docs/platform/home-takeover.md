@@ -2,7 +2,7 @@
 
 > **Read when:** you work on becoming the default home, the Home button, onboarding instructions, or recovery from a broken home screen.
 > **Skip if:** you are building UI. MHome also opens from the stock launcher's app list.
-> **Verified:** 2026-12-13 on a Xiaomi MiTV-MZTU0 (Google TV, Android 14). Option A failed; Option B verified including reboot survival. The Android TV variant of Option B verified 2026-12-21 on the emulator (API 36).
+> **Verified:** 2026-12-13 on a Xiaomi MiTV-MZTU0 (Google TV, Android 14). Option A failed; Option B verified including reboot survival. The Android TV variant of Option B verified 2026-12-21 on the emulator (API 36); replacing the role-holding build verified 2026-12-21 on the dev TV.
 
 ## TL;DR
 
@@ -67,6 +67,14 @@ adb -s <TV_IP>:5555 shell pm enable com.google.android.tvlauncher
 ```
 
 After it, `KEYCODE_HOME` opened `com.eragear.mhome/.HomeActivity`, and `cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME` listed only MHome (priority 0) and `FallbackHome`. The undo was not exercised there; run it once before relying on it.
+
+### Replacing a build that holds the Home role (verified 2026-12-21 on MiTV-MZTU0)
+
+An earlier build of MHome under another package name was the role holder and had to go. Two things bite:
+
+- **Uninstalling it does not pass the role on.** After `pm uninstall`, `cmd role get-role-holders --user 0 android.app.role.HOME` kept naming the removed package. Running option A's command again for `com.eragear.mhome` returned `Success`, and `KEYCODE_HOME` opened MHome. Order that worked: install MHome and grant its permissions first, uninstall the old package, then re-run the role command.
+- **A TV can have more than one user** (`pm list users`). `pm uninstall --user 0 <package>` leaves it installed for the others; only the plain `pm uninstall <package>` removes it everywhere.
+- **Settings of the old build do not carry over.** Row order, hidden rows and remote-key mappings live in that package's private data. The accessibility setting and the notification listener have to point at MHome too (`cmd notification allow_listener ...`, `settings put secure enabled_accessibility_services ...`).
 
 ### C. Accessibility service that catches Home (last resort)
 

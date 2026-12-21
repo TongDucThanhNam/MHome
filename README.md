@@ -158,7 +158,7 @@ adb shell pm enable com.google.android.tvlauncher
 | Local YouTube Continue watching | "Tiếp tục xem" row | Needs the notification-listener grant; resumes in the official YouTube app, Premium included |
 | YouTube History and Subscriptions | "Tiếp tục xem" row | One click each, for videos started on a phone or PC |
 | App reordering | Hold OK on an app → *Di chuyển*, or the "Sắp xếp lại" tile | The order survives restarts |
-| Row reordering and hiding | Hold OK on a card, or "Tùy chỉnh danh sách" at the bottom | Hidden rows stay listed in the panel |
+| Row reordering and hiding | Hold OK on a card, or "Tùy chỉnh danh sách" at the bottom — the panel lists every row with ▲▼ arrows to swap them and OK to hide or show | Hidden rows stay listed in the panel; every change saves at once |
 | Remote button remapping | "Gán nút điều khiển" at the bottom | Learns the key from the remote; opens any app from anywhere |
 | HDMI and AV inputs | "Nguồn vào" in the top bar | Switches to a pass-through input |
 | Search and settings | Top bar | The system search overlay and the TV settings |

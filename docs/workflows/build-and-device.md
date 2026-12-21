@@ -105,6 +105,11 @@ Snapshots on the dev TV (about 1.8 GB usable RAM):
 | 2026-12-13 | MHome **release**, stock-layout rework (font, tints, immersive art), on screen after browsing every row | **73–79 MB** |
 | 2026-12-13 | MHome **release** after perf pass + home takeover (launcherx disabled), warm browsing | **52.4–54.3 MB** (Native 22 MB, Dalvik 10 MB) |
 | 2026-12-13 | launcherx + `:coreservices`, on screen, same session | **145 MB + 22 MB** (MHome in the background: 60 MB) |
+| 2026-12-21 | MHome **release v0.1.0-beta** (the published APK), at rest after a cold start, 30 s idle | **54.5 MB** |
+| 2026-12-21 | MHome, 30 s and 90 s after browsing every row (29 programs, 7 Watch Next) | **61 MB** |
+| 2026-12-21 | MHome, first scroll after a fresh install (image cache cold), 30 s idle | **75 MB** |
+
+The figure depends on what is on screen and on how many cards the apps publish. Quote the resting figure only for a resting home; against a stock launcher measured while in use, compare with the whole range (54.5–75 MB on 2026-12-21).
 
 The M1 release build is within the budget below. While MHome is not the default home, launcherx keeps running in the background, so the real saving only arrives with the home takeover (Milestone 2).
 
@@ -144,6 +149,7 @@ Results on the dev TV, release builds, Down/Up across rows (2026-12-13):
 | Stock-layout rework | about 32 ms (32 fps) | 77 / 97 ms | 66% | 13 ms, text laid out 5× per frame | about 14 fps forever |
 | Follow-up (fixes in `docs/design/design-language.md`, "Motion") | 22 ms (46 fps) | 57 / 77 ms | 57% | 8.7 ms | 0 |
 | Perf pass (GPU-only rows, zero-FBO captions, pure FocusCard, RGB_565 + card caps, AOT speed) | **16.8 ms (59.5 fps)** | **28 / 48 ms** (GPU p50: **6 ms**) | 16.8% | **0.06 ms** | **0** |
+| v0.1.0-beta, the published APK (2026-12-21, cache warm, 8× Down then 8× Up through every row in one shell loop) | **16.8 ms (59.5 fps)** | 22 / 65 ms | 13.8% | not measured | not measured |
 
 Still open: layout costs 8.7 ms per frame and something recomposes almost every frame while focus moves. The likely source is tv-material's `Surface` behind every card, which animates its own state during composition (unverified). Next step: Compose composition tracing, or a lighter focusable card.
 

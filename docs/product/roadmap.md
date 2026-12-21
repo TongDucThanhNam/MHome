@@ -78,6 +78,7 @@ The owner found the backdrop out of place next to the stock home, the motion not
 | Header art back in the top-right box (a full-screen try was rejected), no ambient tint; YouTube thumbnails lose their letterbox bars | Dev TV ✅ |
 | "Tùy chỉnh danh sách" button: Down no longer slides the screen the wrong way | Emulator ✅ |
 | Hold OK on a card → row menu → Ẩn danh sách này; "Tùy chỉnh danh sách" button → panel → show it again | Emulator ✅ |
+| "Tùy chỉnh danh sách" panel redesigned: every row lists with ▲▼ arrows (disabled at the ends and on hidden rows), OK hides or shows, key legend on the left; moving a row to the end hands focus back to its pill | Unit tests ✅ (`HomeRowsTest`). Emulator ✅ (2026-12-21); Dev TV: final build installed 2026-12-21, panel not re-checked on device |
 | Row menu → Di chuyển danh sách → Up/Down → OK; order kept after a restart | Unit tests ✅ (`HomeRowsTest`). Device: to check |
 | First launch lands on the hero button, not on Search | Emulator ✅ (3 cold starts) |
 | Square legacy icons fill their circle; "Sắp xếp lại" and "Thêm ứng dụng" show an icon only, with the name below | Dev TV ✅ (YouTube, Live TV); emulator ✅ (a third app) |
